@@ -8,7 +8,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import app.absentmotion.R
 import app.absentmotion.i18n.AppText
-import app.absentmotion.ui.home.HOME_PAGE
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -27,17 +26,18 @@ internal const val CUTOUT_SMALL_PARAM = "absent-cutout-s-512.param"
 
 internal class ModelFile(val name: String, val url: String, val bytes: Long, val sha256: String, val wrong: Int = R.string.ai_model_download_wrong)
 
-internal const val MODEL_RELEASE = "$HOME_PAGE/releases/download/ai-models-1/"
-internal const val MODEL_RELEASE_2 = "$HOME_PAGE/releases/download/ai-models-2/"
-internal const val MODEL_RELEASE_3 = "$HOME_PAGE/releases/download/ai-models-3/"
-internal const val MODEL_RELEASE_5 = "$HOME_PAGE/releases/download/ai-models-5/"
-internal const val MODEL_RELEASE_7 = "$HOME_PAGE/releases/download/ai-models-7/"
-internal const val MODEL_RELEASE_8 = "$HOME_PAGE/releases/download/ai-models-8/"
-internal const val MODEL_RELEASE_9 = "$HOME_PAGE/releases/download/ai-models-9/"
+private const val MODEL_BASE = "https://github.com/Comett1225/AbsentMotion/releases/download/"
+internal const val MODEL_RELEASE = MODEL_BASE + "ai-models-1/"
+internal const val MODEL_RELEASE_2 = MODEL_BASE + "ai-models-2/"
+internal const val MODEL_RELEASE_3 = MODEL_BASE + "ai-models-3/"
+internal const val MODEL_RELEASE_5 = MODEL_BASE + "ai-models-5/"
+internal const val MODEL_RELEASE_7 = MODEL_BASE + "ai-models-7/"
+internal const val MODEL_RELEASE_8 = MODEL_BASE + "ai-models-8/"
+internal const val MODEL_RELEASE_9 = MODEL_BASE + "ai-models-9/"
 internal const val NOISE_MODEL = "deepfilternet3.amdf"
 
 internal object AddonRelease {
-    @Volatile var base = "$HOME_PAGE/releases/download/ai-models-4/"
+    @Volatile var base = MODEL_BASE + "ai-models-4/"
 }
 
 internal fun addon(name: String, bytes: Long, sha: String) = ModelFile(name, AddonRelease.base + name, bytes, sha)

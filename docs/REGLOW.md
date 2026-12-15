@@ -39,7 +39,9 @@ are in `BUILD.md` in this folder.
   prefix `AbsentMotion tool v2`. Projects made in AbsentMotion or Alight Motion imports
   keep working, and ReGlow projects still open upstream-style readers.
 - Community library: preset packs are still fetched from the upstream community repository
-  (`AbsentMotion-Community`), because the pack format is shared.
+  (`AbsentMotion-Community`), because the pack format is shared. AI model files likewise stay
+  on the upstream `ai-models-*` release assets; both are pinned to `Comett1225`, not derived
+  from the ReGlow home page.
 - Version: `version.properties` still says 5.6.3 / 76 for the first ReGlow build. The
   effect catalogue's release history and fastlane changelogs are keyed to those numbers.
   Bump them together (version file, `releases.json`, changelog) in a later release commit.
