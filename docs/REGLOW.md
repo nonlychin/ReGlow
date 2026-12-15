@@ -34,6 +34,8 @@ are in `BUILD.md` in this folder.
   The verify job's lint step is `continue-on-error`: it is killed (exit 137) on current
   runners upstream too (AbsentMotion's own 5.6.3 release run fails verify at the same step
   while all APK jobs pass), so lint output stays visible without blocking the build.
+  The compat-test and lint steps also retry once: runners sporadically SIGKILL those
+  Gradle invocations (exit 137) as well.
 
 ## Intentionally unchanged (file-format compatibility)
 
