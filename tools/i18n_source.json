@@ -309,10 +309,14 @@
   "one": "%1$s frame at %2$s × %3$s, about %4$s MB.",
   "other": "%1$s frames at %2$s × %3$s, about %4$s MB."
  },
+ "aibrowser_estimate#one": "%1$s frame at %2$s × %3$s, about %4$s MB.",
+ "aibrowser_estimate#other": "%1$s frames at %2$s × %3$s, about %4$s MB.",
  "aibrowser_estimate_long": {
   "one": "%1$s frame at %2$s × %3$s, about %4$s MB. Long clip: this can take several minutes and use a lot of battery.",
   "other": "%1$s frames at %2$s × %3$s, about %4$s MB. Long clip: this can take several minutes and use a lot of battery."
  },
+ "aibrowser_estimate_long#one": "%1$s frame at %2$s × %3$s, about %4$s MB. Long clip: this can take several minutes and use a lot of battery.",
+ "aibrowser_estimate_long#other": "%1$s frames at %2$s × %3$s, about %4$s MB. Long clip: this can take several minutes and use a lot of battery.",
  "aibrowser_no_size": "This video has no size information.",
  "aibrowser_retry": "Retry",
  "aibrowser_size_large": "Large",
@@ -323,6 +327,8 @@
   "one": "Clips longer than %1$s minute are not supported yet. Trim or split the clip first.",
   "other": "Clips longer than %1$s minutes are not supported yet. Trim or split the clip first."
  },
+ "aibrowser_too_long#one": "Clips longer than %1$s minute are not supported yet. Trim or split the clip first.",
+ "aibrowser_too_long#other": "Clips longer than %1$s minutes are not supported yet. Trim or split the clip first.",
  "alight_reimport_tip": "Old Alight Motion import: import it again from Alight Motion for the latest look.",
  "all_languages": "All Languages",
  "also_keep_a_copy_as_a": "Also keep a copy as a Template",
@@ -435,6 +441,8 @@
   "one": "%1$s project",
   "other": "%1$s projects"
  },
+ "backup_projects#one": "%1$s project",
+ "backup_projects#other": "%1$s projects",
  "backup_restore": "Restore from backup",
  "backup_restore_no_space": "Not enough free storage to restore this backup. It needs about %1$s.",
  "backup_restore_result_title": "Restore",
@@ -444,14 +452,20 @@
   "one": "%1$s project was added as a separate copy because a different version was already here.",
   "other": "%1$s projects were added as separate copies because a different version was already here."
  },
+ "backup_restored_copies#one": "%1$s project was added as a separate copy because a different version was already here.",
+ "backup_restored_copies#other": "%1$s projects were added as separate copies because a different version was already here.",
  "backup_restored_rejected": {
   "one": "%1$s project was not restored because its size or frame rate is not valid.",
   "other": "%1$s projects were not restored because their size or frame rate is not valid."
  },
+ "backup_restored_rejected#one": "%1$s project was not restored because its size or frame rate is not valid.",
+ "backup_restored_rejected#other": "%1$s projects were not restored because their size or frame rate is not valid.",
  "backup_restored_skipped": {
   "one": "%1$s project was already here and was left as it is.",
   "other": "%1$s projects were already here and were left as they are."
  },
+ "backup_restored_skipped#one": "%1$s project was already here and was left as it is.",
+ "backup_restored_skipped#other": "%1$s projects were already here and were left as they are.",
  "backup_restoring_title": "Restoring a backup",
  "backup_result_title": "Backup",
  "backup_saved": "Saved as Documents/ReGlow/%1$s. It stays on this phone even if ReGlow is uninstalled; copy it to a computer or cloud storage to keep it safe.",
@@ -671,6 +685,8 @@
   "one": "%1$s clip",
   "other": "%1$s clips"
  },
+ "clips_count#one": "%1$s clip",
+ "clips_count#other": "%1$s clips",
  "color": "Color",
  "community_add": "Add",
  "community_add_preset": "Add to My Presets",
@@ -691,6 +707,8 @@
   "one": "%1$s download",
   "other": "%1$s downloads"
  },
+ "community_download_count#one": "%1$s download",
+ "community_download_count#other": "%1$s downloads",
  "community_download_damaged": "The download was damaged. Try again.",
  "community_download_failed": "Couldn't download this item. Try again.",
  "community_downloaded": "Downloaded",
@@ -707,7 +725,7 @@
  "community_filter_themes": "Themes",
  "community_filter_tools": "Tools",
  "community_follows_guidelines": "It follows the %1$s",
- "community_form_line": "Add your submission with this Google Form",
+ "community_form_line": "Add your submission via GitHub Issues",
  "community_guidelines": "Guidelines",
  "community_guidelines_link": "community guidelines",
  "community_include_tag": "Include %1$s",
@@ -719,9 +737,9 @@
  "community_read_more": "Read more",
  "community_remove_filter": "Remove %1$s filter",
  "community_search": "Search Community",
- "community_share_button": "Open form",
+ "community_share_button": "Open Issues",
  "community_share_hide": "Don't show",
- "community_share_hint": "Upload the file to any file host (an anonymous one, Google Drive or MEGA), then send the link with the form.",
+ "community_share_hint": "Upload the file to any file host (an anonymous one, Google Drive or MEGA), then open an issue with the link.",
  "community_share_title": "Share your preset, project or effect",
  "community_show_less": "Show less",
  "community_size": "File size",
@@ -1247,6 +1265,8 @@
   "one": "%1$s color",
   "other": "%1$s colors"
  },
+ "effect_palette_colors#one": "%1$s color",
+ "effect_palette_colors#other": "%1$s colors",
  "effect_palette_import": "Import",
  "effect_palette_presets": "Presets",
  "effect_palette_unreadable": "No colors could be read from this file.",
@@ -1277,6 +1297,8 @@
   "one": "%1$s effect",
   "other": "%1$s effects"
  },
+ "effects_count#one": "%1$s effect",
+ "effects_count#other": "%1$s effects",
  "effects_duplicate": "Duplicate",
  "effects_effect_info": "Effect Info",
  "effects_more": "More",
@@ -1290,6 +1312,8 @@
   "one": "%1$s clip skipped: audio, cameras and null objects take no visual effects",
   "other": "%1$s clips skipped: audio, cameras and null objects take no visual effects"
  },
+ "effects_paste_skipped#one": "%1$s clip skipped: audio, cameras and null objects take no visual effects",
+ "effects_paste_skipped#other": "%1$s clips skipped: audio, cameras and null objects take no visual effects",
  "effects_paste_values": "Paste Effect Values",
  "effects_pasted_onto": "Pasted %1$s onto %2$s",
  "effects_reorder": "Reorder",
@@ -1506,14 +1530,20 @@
   "one": "about %1$s hour",
   "other": "about %1$s hours"
  },
+ "export_time_hours_count#one": "about %1$s hour",
+ "export_time_hours_count#other": "about %1$s hours",
  "export_time_minutes": {
   "one": "about %1$s minute",
   "other": "about %1$s minutes"
  },
+ "export_time_minutes#one": "about %1$s minute",
+ "export_time_minutes#other": "about %1$s minutes",
  "export_time_seconds": {
   "one": "about %1$s second",
   "other": "about %1$s seconds"
  },
+ "export_time_seconds#one": "about %1$s second",
+ "export_time_seconds#other": "about %1$s seconds",
  "export_time_unknown": "Unknown",
  "export_title": "Export Project",
  "export_transparent_background": "Transparent background",
@@ -4395,6 +4425,22 @@
  "fx:rays:style:option1": "Standard",
  "fx:rays:threshold:label": "Threshold",
  "fx:rays:thresholdAdd:label": "Threshold Add",
+ "fx:reglow-aurora:amount:label": "Amount",
+ "fx:reglow-aurora:band:label": "Aurora Band",
+ "fx:reglow-aurora:description": "Original ReGlow effect: a flowing violet-to-mint aurora grade that follows the picture luminance, with a soft animated band. One cheap shader pass, alpha preserved.",
+ "fx:reglow-aurora:name": "ReGlow Aurora",
+ "fx:reglow-aurora:speed:label": "Flow Speed",
+ "fx:reglow-chromaber:amount:label": "Amount",
+ "fx:reglow-chromaber:centerx:label": "Center X",
+ "fx:reglow-chromaber:centery:label": "Center Y",
+ "fx:reglow-chromaber:description": "Original ReGlow effect: chromatic aberration that shifts red/green/blue channels outward from the center, with an animated breathing pulse. Good for glitch and retro looks.",
+ "fx:reglow-chromaber:name": "ReGlow ChromAber",
+ "fx:reglow-chromaber:speed:label": "Pulse Speed",
+ "fx:reglow-film:amount:label": "Amount",
+ "fx:reglow-film:description": "Original ReGlow effect: film look with grain, warm burn on highlights, and a soft vignette. Amount blends the whole look, Grain controls noise, and Vignette darkens the corners.",
+ "fx:reglow-film:grain:label": "Grain",
+ "fx:reglow-film:name": "ReGlow Film",
+ "fx:reglow-film:vignette:label": "Vignette",
  "fx:reorient360:alias0": "360° Reorient Sphere",
  "fx:reorient360:description": "Turns a 360° panorama layer around inside its sphere, to level the horizon or change where the front is.",
  "fx:reorient360:name": "360º Reorient Sphere",
@@ -5915,10 +5961,14 @@
   "one": "Copied %1$s file into the project.",
   "other": "Copied %1$s files into the project."
  },
+ "home_collect_copied#one": "Copied %1$s file into the project.",
+ "home_collect_copied#other": "Copied %1$s files into the project.",
  "home_collect_could_not_read": {
   "one": "%1$s file is missing or could not be read.",
   "other": "%1$s files are missing or could not be read."
  },
+ "home_collect_could_not_read#one": "%1$s file is missing or could not be read.",
+ "home_collect_could_not_read#other": "%1$s files are missing or could not be read.",
  "home_collect_media": "Collect media into project",
  "home_collect_storage_full": "Storage is full, so some files were not copied.",
  "home_collect_unreadable_project": "Could not read this project.",
@@ -5931,11 +5981,15 @@
   "one": "Delete %d asset?",
   "other": "Delete %d assets?"
  },
+ "home_delete_assets_title#one": "Delete %d asset?",
+ "home_delete_assets_title#other": "Delete %d assets?",
  "home_delete_project_title": "Delete this project?",
  "home_delete_projects_title": {
   "one": "Delete %d project?",
   "other": "Delete %d projects?"
  },
+ "home_delete_projects_title#one": "Delete %d project?",
+ "home_delete_projects_title#other": "Delete %d projects?",
  "home_duplicate": "Duplicate",
  "home_duplicate_asset": "Duplicate Asset",
  "home_duplicating": "Copying project…",
@@ -5966,6 +6020,8 @@
   "one": "%d selected",
   "other": "%d selected"
  },
+ "home_selected#one": "%d selected",
+ "home_selected#other": "%d selected",
  "home_sort_by_date": "Sort by Date",
  "home_sort_by_name": "Sort by Name",
  "home_sort_date": "Date",
@@ -6067,6 +6123,8 @@
   "one": "%1$s (%2$s layer)",
   "other": "%1$s (%2$s layers)"
  },
+ "library_report_effect_layers#one": "%1$s (%2$s layer)",
+ "library_report_effect_layers#other": "%1$s (%2$s layers)",
  "library_report_fonts": "Fonts not installed",
  "library_report_media": "Media not found",
  "library_report_unknown": "Not recognized, kept in the file",
@@ -6134,6 +6192,8 @@
   "one": "%1$s beat marked",
   "other": "%1$s beats marked"
  },
+ "menu_beats_marked#one": "%1$s beat marked",
+ "menu_beats_marked#other": "%1$s beats marked",
  "menu_beats_not_found": "Beats could not be found",
  "menu_bg_black": "Black",
  "menu_bg_blue": "Blue",
@@ -6146,6 +6206,8 @@
   "one": "Copy Layer",
   "other": "Copy %1$s Layers"
  },
+ "menu_copy_layers#one": "Copy Layer",
+ "menu_copy_layers#other": "Copy %1$s Layers",
  "menu_create_all_proxies": "Create proxies for all videos",
  "menu_create_clipping_mask": "Create Clipping Mask",
  "menu_create_proxy": "Create proxy",
@@ -6155,6 +6217,8 @@
   "one": "Duplicate Layer",
   "other": "Duplicate %1$s Layers"
  },
+ "menu_duplicate_layers#one": "Duplicate Layer",
+ "menu_duplicate_layers#other": "Duplicate %1$s Layers",
  "menu_extract_audio": "Extract Audio",
  "menu_fill_the_canvas": "Fill the Canvas",
  "menu_fit_to_canvas": "Fit to Canvas",
@@ -6167,6 +6231,8 @@
   "one": "Paste Layer",
   "other": "Paste %1$s Layers"
  },
+ "menu_paste_layers#one": "Paste Layer",
+ "menu_paste_layers#other": "Paste %1$s Layers",
  "menu_paste_style": "Paste Style",
  "menu_precompose": "Precompose",
  "menu_release_clipping_mask": "Release Clipping Mask",
@@ -6230,6 +6296,8 @@
   "one": "%1$s material",
   "other": "%1$s materials"
  },
+ "model_materials#one": "%1$s material",
+ "model_materials#other": "%1$s materials",
  "model_no_materials": "This model has no materials.",
  "model_param_ambient_light": "Ambient Light",
  "model_param_auto_rotate": "Auto-rotate",
@@ -6247,12 +6315,16 @@
   "one": "%1$s picture added to %2$s",
   "other": "%1$s pictures added to %2$s"
  },
+ "model_pictures_added#one": "%1$s picture added to %2$s",
+ "model_pictures_added#other": "%1$s pictures added to %2$s",
  "model_pictures_found": "All pictures found",
  "model_pictures_hint": "Pick the pictures that came with the model, for example the .png files saved next to the .obj.",
  "model_pictures_missing": {
   "one": "%1$s picture missing",
   "other": "%1$s pictures missing"
  },
+ "model_pictures_missing#one": "%1$s picture missing",
+ "model_pictures_missing#other": "%1$s pictures missing",
  "model_pose": "Pose",
  "model_reset_pose": "Reset pose",
  "model_simplified": "This model has %1$s triangles, so it is shown simplified to at most %2$s",
@@ -6345,6 +6417,8 @@
   "one": "Applied to %1$s layer",
   "other": "Applied to %1$s layers"
  },
+ "multi_applied_count#one": "Applied to %1$s layer",
+ "multi_applied_count#other": "Applied to %1$s layers",
  "multi_no_cut": "No cuts between selected layers",
  "multi_presets": "Apply preset",
  "multi_stretch_longer": "Longer",
@@ -6355,6 +6429,8 @@
   "one": "%1$s cut",
   "other": "%1$s cuts"
  },
+ "multi_transition_count#one": "%1$s cut",
+ "multi_transition_count#other": "%1$s cuts",
  "name_it": "Name it",
  "new_layer_length": "New Layer Length",
  "newproject_background": "Background",
@@ -6420,6 +6496,8 @@
   "one": "%1$d new or updated effect.",
   "other": "%1$d new or updated effects."
  },
+ "pack_update_body#one": "%1$d new or updated effect.",
+ "pack_update_body#other": "%1$d new or updated effects.",
  "pack_update_title": "%1$s has an update",
  "palette_add": "Add",
  "palette_built_in": "Built-in palettes can't be changed. Make a copy to edit one.",
@@ -6539,6 +6617,8 @@
   "one": "%1$d project has been imported",
   "other": "%1$d projects have been imported"
  },
+ "project_link_imported_many#one": "%1$d project has been imported",
+ "project_link_imported_many#other": "%1$d projects have been imported",
  "project_link_open_with": "Open link with",
  "project_link_paste": "Paste link",
  "project_link_qr_failed": "Could not import",
@@ -6657,6 +6737,8 @@
   "one": "%1$d picture",
   "other": "%1$d pictures"
  },
+ "send_pictures#one": "%1$d picture",
+ "send_pictures#other": "%1$d pictures",
  "send_receive": "Receive",
  "send_receive_from_phone": "Receive from phone",
  "send_received_from": "Received from %1$s",
@@ -6911,25 +6993,35 @@
   "one": "%1$d file",
   "other": "%1$d files"
  },
+ "share_files#one": "%1$d file",
+ "share_files#other": "%1$d files",
  "share_or_add_to": "Or add it to",
  "share_pictures": {
   "one": "%1$d picture",
   "other": "%1$d pictures"
  },
+ "share_pictures#one": "%1$d picture",
+ "share_pictures#other": "%1$d pictures",
  "share_sounds": {
   "one": "%1$d sound",
   "other": "%1$d sounds"
  },
+ "share_sounds#one": "%1$d sound",
+ "share_sounds#other": "%1$d sounds",
  "share_videos": {
   "one": "%1$d video",
   "other": "%1$d videos"
  },
+ "share_videos#one": "%1$d video",
+ "share_videos#other": "%1$d videos",
  "show_all_fonts": "Show All Fonts",
  "smooth_clip": "Smooth",
  "smooth_estimate": {
   "one": "%1$s frame at %2$s fps, %3$s × %4$s, about %5$s MB.",
   "other": "%1$s frames at %2$s fps, %3$s × %4$s, about %5$s MB."
  },
+ "smooth_estimate#one": "%1$s frame at %2$s fps, %3$s × %4$s, about %5$s MB.",
+ "smooth_estimate#other": "%1$s frames at %2$s fps, %3$s × %4$s, about %5$s MB.",
  "smooth_frame": "Smoothing: frame %1$s of %2$s…",
  "smooth_intro": "Makes the smooth frames for this clip once and keeps them with the project, so the preview and every export show them. The original clip is kept and can be brought back.",
  "smooth_method": "Method",
@@ -6970,6 +7062,8 @@
   "one": "%1$d sound",
   "other": "%1$d sounds"
  },
+ "sounds_count#one": "%1$d sound",
+ "sounds_count#other": "%1$d sounds",
  "sounds_empty": "No music or sounds were found on this device.",
  "sounds_from_files": "From Files",
  "sounds_order_az": "A to Z",
@@ -7108,6 +7202,8 @@
   "one": "Removed the sound from %1$s clip",
   "other": "Removed the sound from %1$s clips"
  },
+ "structure_audio_removed#one": "Removed the sound from %1$s clip",
+ "structure_audio_removed#other": "Removed the sound from %1$s clips",
  "structure_cancel_selection": "Cancel selection",
  "structure_delete_selected": "Delete selected layers",
  "structure_distribute_horizontal": "Distribute horizontally",
@@ -7123,6 +7219,8 @@
   "one": "%1$s layer selected",
   "other": "%1$s layers selected"
  },
+ "structure_layers_selected#one": "%1$s layer selected",
+ "structure_layers_selected#other": "%1$s layers selected",
  "structure_link_parent": "Link to parent",
  "structure_link_parent_skipped": "Some layers were not linked because the chosen parent is linked to them.",
  "structure_more_actions": "More actions",
@@ -7140,11 +7238,15 @@
   "one": "Pasted onto %1$s layer",
   "other": "Pasted onto %1$s layers"
  },
+ "structure_style_pasted#one": "Pasted onto %1$s layer",
+ "structure_style_pasted#other": "Pasted onto %1$s layers",
  "structure_svg_empty": "This SVG file has no shapes that can be imported.",
  "structure_svg_imported": {
   "one": "Imported %1$s shape. Left out: %2$s.",
   "other": "Imported %1$s shapes. Left out: %2$s."
  },
+ "structure_svg_imported#one": "Imported %1$s shape. Left out: %2$s.",
+ "structure_svg_imported#other": "Imported %1$s shapes. Left out: %2$s.",
  "structure_svg_importing": "Importing the SVG…",
  "structure_svg_too_large": "This SVG file is too large to import (more than 16 MB).",
  "structure_svg_unreadable": "Could not read this SVG file.",
@@ -7152,6 +7254,8 @@
   "one": "%1$s transition skipped: it needs a clip right before or after the layer",
   "other": "%1$s transitions skipped: they need a clip right before or after the layer"
  },
+ "structure_transitions_skipped#one": "%1$s transition skipped: it needs a clip right before or after the layer",
+ "structure_transitions_skipped#other": "%1$s transitions skipped: they need a clip right before or after the layer",
  "subject_chosen": "Only what you tapped is kept. Tap a dot to remove it.",
  "subject_hint_photo": "To keep only one person or thing, tap it.",
  "subject_hint_video": "To keep only one person or thing, tap it on this first frame. The app follows it through the clip.",
