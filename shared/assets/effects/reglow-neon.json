@@ -1,0 +1,38 @@
+{
+ "id": "reglow-neon",
+ "name": "ReGlow Neon",
+ "category": "color",
+ "author": "ReGlow",
+ "description": "Original ReGlow effect: bright neon glow around bright areas, with adjustable intensity and color tint. Great for cyberpunk and retro styles.",
+ "licence": "Apache-2.0",
+ "params": [
+  {
+   "id": "amount",
+   "label": "Glow Amount",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "spread",
+   "label": "Spread",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.05,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "tint",
+   "label": "Tint",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float amount;\nuniform float spread;\nuniform float tint;\nhalf4 main(float2 coord) {\n    half4 c = image.eval(coord);\n    half lum = dot(c.rgb, half3(0.299, 0.587, 0.114));\n    half glow = smoothstep(0.5, 0.95, lum) * amount;\n    half3 neon = half3(0.0, 1.0, 1.0) * (1.0 - tint) + half3(1.0, 0.0, 1.0) * tint;\n    half3 result = c.rgb + neon * glow * spread;\n    return half4(result, c.a);\n}\n"
+}

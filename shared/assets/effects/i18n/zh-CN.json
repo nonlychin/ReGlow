@@ -13015,6 +13015,51 @@
     "label": "Vignette"
    }
   },
+  "reglow-glitch": {
+   "description": "Original ReGlow effect: digital glitch with horizontal scan displacement and RGB shift that animates over time. One cheap shader pass.",
+   "name": "ReGlow Glitch",
+   "params": {
+    "amount": {
+     "label": "Glitch Amount"
+    },
+    "shift": {
+     "label": "Shift"
+    },
+    "speed": {
+     "label": "Speed"
+    }
+   }
+  },
+  "reglow-neon": {
+   "description": "Original ReGlow effect: bright neon glow around bright areas, with adjustable intensity and color tint. Great for cyberpunk and retro styles.",
+   "name": "ReGlow Neon",
+   "params": {
+    "amount": {
+     "label": "Glow Amount"
+    },
+    "spread": {
+     "label": "Spread"
+    },
+    "tint": {
+     "label": "Tint"
+    }
+   }
+  },
+  "reglow-prism": {
+   "description": "Original ReGlow effect: splits light into RGB channels with a slight offset, creating a prism/dispersion look. One cheap pass, alpha preserved.",
+   "name": "ReGlow Prism",
+   "params": {
+    "amount": {
+     "label": "Amount"
+    },
+    "angle": {
+     "label": "Angle"
+    },
+    "spread": {
+     "label": "Spread"
+    }
+   }
+  },
   "reorient360": {
    "alias0": "360° Reorient Sphere",
    "aliases": [
