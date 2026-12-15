@@ -44,8 +44,9 @@ are in `BUILD.md` in this folder.
   prefix `AbsentMotion tool v2`. Projects made in AbsentMotion or Alight Motion imports
   keep working, and ReGlow projects still open upstream-style readers.
 - Community library: packs are fetched from the ReGlow-owned community repository
-  [`cezii-pixel/ReGlow-Community`](https://github.com/cezii-pixel/ReGlow-Community)
-  (seeded with an empty v2 index; submits go through pull requests there). The wire format
+  [`cezii-pixel/ReGlow-Community`](https://github.com/cezii-pixel/ReGlow-Community),
+  seeded with three ReGlow starter packs (a theme, a text-glow preset and the original
+  "ReGlow Aurora" effect pack; submits go through pull requests there). The wire format
   string `absentmotion-community` is kept for compatibility. AI model files still stay on
   the upstream `ai-models-*` release assets (pinned to `Comett1225`, the weights' author),
   not derived from the ReGlow home page.
@@ -60,12 +61,13 @@ are in `BUILD.md` in this folder.
 The 5.6.3-based build above is mostly upstream AbsentMotion with a ReGlow brand on top.
 These are the planned steps to make ReGlow its own product, in rough priority order:
 
-1. **Own community backend — done, needs content.** Packs now come from the public
+1. **Own community backend — live, growing.** Packs now come from the public
    `cezii-pixel/ReGlow-Community` repository (static `index.json`, free hosting, no
-   card). No database is involved (Neon/Supabase deliberately unused: the catalogue is
-   static files). Remaining: submit the first packs, and decide whether to mirror the
-   upstream-trained AI model weights or keep downloading them from upstream releases
-   (credited in `NOTICE`). An optional Cloudflare Worker front
+   card), seeded with three ReGlow starter packs (theme, preset, and the original
+   Aurora effect pack). No database is involved (Neon/Supabase deliberately unused: the
+   catalogue is static files). Remaining: grow the catalogue via pull requests there,
+   and decide whether to mirror the upstream-trained AI model weights or keep
+   downloading them from upstream releases (credited in `NOTICE`). An optional Cloudflare Worker front
    (`backend/community-worker`, `*.workers.dev`, free plan, no card) is ready to deploy
    with `npm run deploy` after a free Cloudflare signup; pointing the app at its URL is
    a small follow-up patch in `Community.kt` host/prefix checks (see
@@ -81,9 +83,18 @@ These are the planned steps to make ReGlow its own product, in rough priority or
    `SITE_URL`. `HOME_PAGE` stays the GitHub repository (releases/issues live there).
    In-app updates also need a ReGlow release signing key to replace `RELEASE_SIGNER`
    before they can be enabled. A paid domain can come later; nothing breaks meanwhile.
-4. **Preview performance.** Profile the preview renderer/playback path (frame times,
-   allocations, shader warm-up, texture caching — see `tools/render_bench`) and optimise
-   it for smooth playback on mid-range phones.
+4. **Preview performance — audit done, profiling next.** Upstream preview already has
+   dynamic resolution (`shared/cpp/preview.cpp`: offscreen downscaled buffer when the
+   preview pixel divisor is above 1, plus `precompose=\"dynamicResolution\"` scenes), so
+   blind renderer changes risk regressions; measure first, on a real mid-range phone:
+   frame-time p95 while playing and scrubbing a 1080p project with ~15 layers and the
+   heaviest effects, per-effect cost from `tools/render_bench` (`run.py` reports ms per
+   effect), and draw-call counts. Candidate hotspots identified in
+   `shared/cpp/preview.cpp`: the whole-scene copy made on every preview frame while
+   solo is active, and the per-cell `drawRect` checkerboard behind transparent
+   backgrounds (batch into one path if profiling confirms it). Acceptance target: stable
+   60 fps preview at the default quality on a mid-range device, no change to export
+   output (export uses the full-res path, `tools/export_check.py` must stay green).
 5. **Original ReGlow effects.** Grow the catalogue with effects designed for ReGlow
    (own names, parameters and looks — not just upstream ports), following the existing
    catalogue/lint/i18n process (`tools/effect_lint.py`, parity and tier checks).
