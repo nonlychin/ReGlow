@@ -258,11 +258,18 @@ jobs:
         id: compat
         if: ${{ !cancelled() && (steps.quick.outcome == 'success' || (inputs.diagnostic && steps.quick.outcome == 'failure')) }}
         run: |
+          ./gradlew --stop || true
+          (cd pc && ./gradlew --stop) || true
+          pkill -9 -f GradleDaemon || true
+          pkill -9 -f KotlinCompileDaemon || true
           ./gradlew :app:testCompatDebugUnitTest -q || ./gradlew :app:testCompatDebugUnitTest -q
       - name: Lint of both builds
         continue-on-error: true
         if: ${{ !cancelled() && (steps.compat.outcome == 'success' || steps.compat.outcome == 'failure') }}
         run: |
+          ./gradlew --stop || true
+          pkill -9 -f GradleDaemon || true
+          pkill -9 -f KotlinCompileDaemon || true
           ./gradlew :app:lintFossDebug :app:lintCompatDebug -q || ./gradlew :app:lintFossDebug :app:lintCompatDebug -q
       - name: Failed unit tests
         if: ${{ !cancelled() }}
