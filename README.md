@@ -9,6 +9,8 @@
 Alight Motion / CapCut alternative. No subscription, no watermark on exports, and everything runs on your
 phone, offline.
 
+**Join the ReGlow Discord:** https://discord.gg/TpZsq9WTr
+
 > ReGlow is modified from AbsentMotion and licensed under the Apache License 2.0 (see `LICENSE`).
 > The upstream credit in `NOTICE` is kept unchanged, as the licence requires. Internal file-format
 > identifiers from AbsentMotion (`.absproj` projects, effect packs and the `am="app.absentmotion"` scene
@@ -60,7 +62,10 @@ unit tests, lint) and builds the foss arm64 APK artifact on every push to `main`
 - In-app updater points at `cezii-pixel/ReGlow` releases. It stays disabled until releases are
   signed with a ReGlow release key and its fingerprint replaces `RELEASE_SIGNER` in
   `shared/kotlin/app/absentmotion/ui/home/UpdateSource.kt`.
-- The community effects library still loads compatible packs from the upstream community repository.
+- The community library loads packs from the ReGlow-owned
+  [`cezii-pixel/ReGlow-Community`](https://github.com/cezii-pixel/ReGlow-Community)
+  repository (seeded empty for now; an optional Cloudflare Worker front is in `backend/`).
+  Join the community on Discord: https://discord.gg/TpZsq9WTr
 
 Everything else — engine, effects, tests and tools — is upstream AbsentMotion 5.6.3, unchanged
 except for the brand strings above. The version (`version.properties`) is inherited from upstream

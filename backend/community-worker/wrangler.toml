@@ -1,0 +1,6 @@
+name = "reglow-community"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+UPSTREAM_RAW = "https://raw.githubusercontent.com/cezii-pixel/ReGlow-Community/main/"

@@ -69,8 +69,8 @@ class ReportLinksTest {
 
     @Test
     fun linkShapesAreChecked() {
-        assertTrue(isDiscordLink("https://discord.gg/xXEHj8Sx8X"))
-        assertFalse(isDiscordLink("http://discord.gg/xXEHj8Sx8X"))
+        assertTrue(isDiscordLink("https://discord.gg/TpZsq9WTr"))
+        assertFalse(isDiscordLink("http://discord.gg/TpZsq9WTr"))
         assertFalse(isDiscordLink("https://evil.example/https://discord.gg/a"))
         assertTrue(isFormLink("https://forms.gle/6bY8KBPMKc2iUypV6"))
         assertFalse(isFormLink("https://forms.gle/a/../b"))

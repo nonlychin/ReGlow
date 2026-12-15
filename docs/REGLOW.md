@@ -43,10 +43,12 @@ are in `BUILD.md` in this folder.
   `am="app.absentmotion"`, the backup header `AbsentMotion backup 1` and the tool listing
   prefix `AbsentMotion tool v2`. Projects made in AbsentMotion or Alight Motion imports
   keep working, and ReGlow projects still open upstream-style readers.
-- Community library: preset packs are still fetched from the upstream community repository
-  (`AbsentMotion-Community`), because the pack format is shared. AI model files likewise stay
-  on the upstream `ai-models-*` release assets; both are pinned to `Comett1225`, not derived
-  from the ReGlow home page.
+- Community library: packs are fetched from the ReGlow-owned community repository
+  [`cezii-pixel/ReGlow-Community`](https://github.com/cezii-pixel/ReGlow-Community)
+  (seeded with an empty v2 index; submits go through pull requests there). The wire format
+  string `absentmotion-community` is kept for compatibility. AI model files still stay on
+  the upstream `ai-models-*` release assets (pinned to `Comett1225`, the weights' author),
+  not derived from the ReGlow home page.
 - Version: `version.properties` still says 5.6.3 / 76 for the first ReGlow build. The
   effect catalogue's release history and fastlane changelogs are keyed to those numbers.
   Bump them together (version file, `releases.json`, changelog) in a later release commit.
@@ -58,17 +60,27 @@ are in `BUILD.md` in this folder.
 The 5.6.3-based build above is mostly upstream AbsentMotion with a ReGlow brand on top.
 These are the planned steps to make ReGlow its own product, in rough priority order:
 
-1. **Own community backend.** Effect/preset packs and AI models are currently pinned to
-   upstream hosting (`Comett1225/AbsentMotion-Community` and the `ai-models-*` release
-   assets), credited in `NOTICE`. That free-rides upstream bandwidth. Move them to a
-   ReGlow-owned community repository/server (`cezii-pixel/ReGlow-Community` or a small
-   static host), then flip the one-line `COMMUNITY_OWNER` / `MODEL_BASE` pins.
-2. **Own Discord.** Create the ReGlow Discord server and replace the upstream invite
-   (`discord.gg/xXEHj8Sx8X` in `ReportSheet`) and the upstream bug-report form with
-   ReGlow links; bug reports should go to `cezii-pixel/ReGlow` issues.
-3. **Own web/update URLs.** Register a ReGlow domain and point `WEBSITE`, `HOME_PAGE`,
-   the site generator (`SITE_URL`) and the update channel at it. In-app updates also need
-   a ReGlow release signing key to replace `RELEASE_SIGNER` before they can be enabled.
+1. **Own community backend — done, needs content.** Packs now come from the public
+   `cezii-pixel/ReGlow-Community` repository (static `index.json`, free hosting, no
+   card). No database is involved (Neon/Supabase deliberately unused: the catalogue is
+   static files). Remaining: submit the first packs, and decide whether to mirror the
+   upstream-trained AI model weights or keep downloading them from upstream releases
+   (credited in `NOTICE`). An optional Cloudflare Worker front
+   (`backend/community-worker`, `*.workers.dev`, free plan, no card) is ready to deploy
+   with `npm run deploy` after a free Cloudflare signup; pointing the app at its URL is
+   a small follow-up patch in `Community.kt` host/prefix checks (see
+   `backend/community-worker/README.md`).
+2. **Own Discord — done.** The invite in the app (`ReportSheet` fallback, site shortcut,
+   and the README the app reads its links from) is now `discord.gg/TpZsq9WTr`. Bug
+   reports already go to `cezii-pixel/ReGlow` issues; the legacy upstream Google forms
+   in `ReportSheet` still exist as fallbacks and can be dropped later.
+3. **Own web/update URLs — template ready.** Free URL template without owning a domain:
+   `https://reglow-community.<account-subdomain>.workers.dev` (Worker above) or
+   `https://reglow.<account-subdomain>.pages.dev` (Pages). Once a subdomain is claimed,
+   set it in: `Community.kt` feed base, `AboutScreen.kt` `WEBSITE`, `tools/site_build.py`
+   `SITE_URL`. `HOME_PAGE` stays the GitHub repository (releases/issues live there).
+   In-app updates also need a ReGlow release signing key to replace `RELEASE_SIGNER`
+   before they can be enabled. A paid domain can come later; nothing breaks meanwhile.
 4. **Preview performance.** Profile the preview renderer/playback path (frame times,
    allocations, shader warm-up, texture caching — see `tools/render_bench`) and optimise
    it for smooth playback on mid-range phones.

@@ -1,0 +1,13 @@
+{
+  "name": "reglow-community-worker",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Optional Cloudflare Worker front for the ReGlow community catalogue (workers.dev, free plan).",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^3.90.0"
+  }
+}

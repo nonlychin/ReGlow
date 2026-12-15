@@ -48,7 +48,7 @@ SHORT = {
     "issues": REPO + "/issues",
     "report-form": "https://forms.gle/6bY8KBPMKc2iUypV6",
     "feature-form": "https://forms.gle/5ZohVpB2eBPvzhu4A",
-    "discord": "https://discord.gg/xXEHj8Sx8X",
+    "discord": "https://discord.gg/TpZsq9WTr",
     "privacy-file": REPO + "/blob/main/PRIVACY.md",
     "license-file": REPO + "/blob/main/LICENSE",
     "notices-file": REPO + "/blob/main/THIRD_PARTY_NOTICES.md",

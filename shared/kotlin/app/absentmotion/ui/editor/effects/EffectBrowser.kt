@@ -1106,7 +1106,7 @@ private fun AddedEffectsEmpty() {
         Text(stringResource(R.string.added_effect_empty_body), color = Am.OnDarkDim, fontSize = 14.sp)
         Text(stringResource(R.string.added_effect_safety), color = Am.OnDarkDim, fontSize = 14.sp)
         Text(stringResource(R.string.added_effect_guide), Modifier.handCursor().clickable {
-            runCatching { links.openUri("https://github.com/Comett1225/AbsentMotion-Community/blob/main/effects/README.md") }
+            runCatching { links.openUri("https://github.com/cezii-pixel/ReGlow-Community/blob/main/effects/README.md") }
         }.padding(vertical = 8.dp), color = Am.Accent, fontSize = 14.sp)
     }
 }
