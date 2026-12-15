@@ -9,5 +9,5 @@ summary: A free and open source alternative to CapCut and Alight Motion, for And
 Tell us on any of these:
 
 - [Discord](@discord): chat with us and other people who use ReGlow.
-- [Report form](@report-form): a short Google form.
+- [Report form](@report-form): GitHub Issues.
 - [GitHub issues](@issues): for bugs and ideas, with a GitHub account.

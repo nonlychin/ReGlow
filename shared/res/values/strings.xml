@@ -3023,10 +3023,10 @@
     <string name="desk_key_timeline_zoom_out">Zoom timeline out</string>
     <string name="desk_key_timeline_fit">Fit timeline to window</string>
     <string name="community_share_title">Share your preset, project or effect</string>
-    <string name="community_share_hint">Upload the file to any file host (an anonymous one, Google Drive or MEGA), then send the link with the form.</string>
-    <string name="community_share_button">Open form</string>
+    <string name="community_share_hint">Upload the file to any file host (an anonymous one, Google Drive or MEGA), then open an issue with the link.</string>
+    <string name="community_share_button">Open Issues</string>
     <string name="community_share_hide">Don\'t show</string>
-    <string name="community_form_line">Add your submission with this Google Form</string>
+    <string name="community_form_line">Add your submission via GitHub Issues</string>
     <string name="community_search">Search Community</string>
     <string name="community_clear">Clear</string>
     <string name="community_no_matches">No items match</string>

@@ -1,0 +1,50 @@
+{
+ "id": "reglow-chromaber",
+ "name": "ReGlow ChromAber",
+ "category": "distort",
+ "author": "ReGlow",
+ "description": "Original ReGlow effect: chromatic aberration that shifts red/green/blue channels outward from the center, with an animated breathing pulse. Good for glitch and retro looks.",
+ "licence": "Apache-2.0",
+ "params": [
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 3,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Pulse Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": 0,
+   "max": 6,
+   "step": 0.01,
+   "unit": "Hz"
+  },
+  {
+   "id": "centerx",
+   "label": "Center X",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "centery",
+   "label": "Center Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float amount;\nuniform float speed;\nuniform float centerx;\nuniform float centery;\nhalf4 main(float2 coord) {\n    float2 center = size * float2(centerx, centery);\n    float2 d = (coord - center) / max(size.x, size.y);\n    float dist = length(d);\n    float shift = amount * dist * dist * 0.03;\n    float wave = sin(time * speed * 6.2832 + dist * 12.0) * 0.5 + 0.5;\n    half4 cr = image.eval(coord + float2(shift * wave, 0));\n    half4 cg = image.eval(coord + float2(0, -shift * wave));\n    half4 cb = image.eval(coord);\n    return half4(cr.r, cg.g, cb.b, c.a);\n}\n"
+}

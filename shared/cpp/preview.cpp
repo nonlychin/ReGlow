@@ -220,11 +220,13 @@ void RenderPreview(SkCanvas* canvas, int width, int height, const Scene& scene, 
             const SkRect seen = canvas->getLocalClipBounds();
             const int firstRow = std::max(0, (int)floorf((area.bottom() - seen.bottom()) / cell));
             const int firstCol = std::max(0, (int)floorf((seen.left() - area.left()) / cell));
+            SkPath tiles;
             for (int row = firstRow; row * cell < area.bottom() - seen.top(); row++) {
                 for (int col = firstCol + ((firstCol + row + 1) & 1); col * cell < seen.right() - area.left(); col += 2) {
-                    canvas->drawRect(SkRect::MakeXYWH(area.left() + col * cell, area.bottom() - (row + 1) * cell, cell, cell), dark);
+                    tiles.addRect(SkRect::MakeXYWH(area.left() + col * cell, area.bottom() - (row + 1) * cell, cell, cell));
                 }
             }
+            canvas->drawPath(tiles, dark);
             canvas->restore();
         }
         const LayerEffects& fx = effects;

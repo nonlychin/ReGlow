@@ -1,0 +1,39 @@
+{
+ "id": "reglow-aurora",
+ "name": "ReGlow Aurora",
+ "category": "color",
+ "author": "ReGlow",
+ "description": "Original ReGlow effect: a flowing violet-to-mint aurora grade that follows the picture luminance, with a soft animated band. One cheap shader pass, alpha preserved.",
+ "licence": "Apache-2.0",
+ "params": [
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Flow Speed",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 4,
+   "step": 0.01,
+   "unit": "Hz"
+  },
+  {
+   "id": "band",
+   "label": "Aurora Band",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float amount;\nuniform float speed;\nuniform float band;\nhalf4 main(float2 coord) {\n    half4 c = image.eval(coord);\n    float lum = dot(c.rgb, half3(0.299, 0.587, 0.114));\n    float wave = 0.5 + 0.5 * sin(coord.y / max(size.y, 1.0) * 9.4248 + time * speed * 6.2832);\n    half3 deep = half3(0.180, 0.050, 0.450);\n    half3 mint = half3(0.250, 0.950, 0.750);\n    half3 tint = mix(deep, mint, wave);\n    float amt = clamp(amount, 0.0, 1.0);\n    half3 graded = mix(c.rgb, tint * lum * 1.6 + c.rgb * 0.25, amt);\n    float edge = smoothstep(0.15, 0.85, wave);\n    graded = mix(graded, tint * (0.35 + lum), clamp(band, 0.0, 1.0) * edge * 0.6);\n    return half4(graded, c.a);\n}\n"
+}

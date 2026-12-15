@@ -249,5 +249,8 @@
  "codedisintegration",
  "pixelsort",
  "bitwisecorruption",
- "vaporize"
+ "vaporize",
+ "reglow-aurora",
+ "reglow-chromaber",
+ "reglow-film"
 ]

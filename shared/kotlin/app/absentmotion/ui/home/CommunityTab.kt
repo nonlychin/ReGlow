@@ -265,7 +265,7 @@ private class ActiveDownload(
     val cancelled: AtomicBoolean
 )
 
-internal const val COMMUNITY_FORM = "https://forms.gle/Xyn4TiKNJ9kUPQ7x8"
+internal const val COMMUNITY_FORM = "https://github.com/cezii-pixel/ReGlow-Community/issues"
 
 @Composable
 private fun CommunityShareCard(modifier: Modifier) {

@@ -83,18 +83,17 @@ These are the planned steps to make ReGlow its own product, in rough priority or
    `SITE_URL`. `HOME_PAGE` stays the GitHub repository (releases/issues live there).
    In-app updates also need a ReGlow release signing key to replace `RELEASE_SIGNER`
    before they can be enabled. A paid domain can come later; nothing breaks meanwhile.
-4. **Preview performance — audit done, profiling next.** Upstream preview already has
-   dynamic resolution (`shared/cpp/preview.cpp`: offscreen downscaled buffer when the
-   preview pixel divisor is above 1, plus `precompose=\"dynamicResolution\"` scenes), so
-   blind renderer changes risk regressions; measure first, on a real mid-range phone:
-   frame-time p95 while playing and scrubbing a 1080p project with ~15 layers and the
-   heaviest effects, per-effect cost from `tools/render_bench` (`run.py` reports ms per
-   effect), and draw-call counts. Candidate hotspots identified in
-   `shared/cpp/preview.cpp`: the whole-scene copy made on every preview frame while
-   solo is active, and the per-cell `drawRect` checkerboard behind transparent
-   backgrounds (batch into one path if profiling confirms it). Acceptance target: stable
-   60 fps preview at the default quality on a mid-range device, no change to export
-   output (export uses the full-res path, `tools/export_check.py` must stay green).
+4. **Preview performance — partly done.** Audit complete: upstream preview already has
+   dynamic resolution (offscreen downscaled buffer via pixel divisor, plus
+   `precompose=\"dynamicResolution\"` scenes) and a `PreviewCache` that pre-renders frames
+   for playback. One safe optimization landed: the transparent-background checkerboard in
+   `shared/cpp/preview.cpp` now draws all tiles as a single `drawPath` instead of one
+   `drawRect` per cell (same pixels, fewer draw calls). Remaining: measure on a real
+   mid-range phone — frame-time p95 while playing and scrubbing a 1080p project with
+   ~15 layers and heaviest effects, per-effect cost from `tools/render_bench` (`run.py`
+   reports ms per effect). Candidate hotspots: whole-scene copy on every preview frame
+   while solo is active. Acceptance target: stable 60 fps preview at default quality,
+   no change to export output (`tools/export_check.py` must stay green).
 5. **Original ReGlow effects.** Grow the catalogue with effects designed for ReGlow
    (own names, parameters and looks — not just upstream ports), following the existing
    catalogue/lint/i18n process (`tools/effect_lint.py`, parity and tier checks).

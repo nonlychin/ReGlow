@@ -65,7 +65,7 @@ internal data class ReportLinks(val issues: String, val discord: String, val for
     }
 
     companion object {
-        val BuiltIn = ReportLinks("$HOME_PAGE/issues", "https://discord.gg/TpZsq9WTr", "https://forms.gle/6bY8KBPMKc2iUypV6", BuiltInFeature)
+        val BuiltIn = ReportLinks("$HOME_PAGE/issues", "https://discord.gg/TpZsq9WTr", "https://github.com/cezii-pixel/ReGlow/issues", BuiltInFeature)
         private const val PREFS = "report_links"
         @Volatile private var fetched: ReportLinks? = null
 
@@ -107,7 +107,7 @@ internal data class ReportLinks(val issues: String, val discord: String, val for
     }
 }
 
-private const val BuiltInFeature = "https://forms.gle/5ZohVpB2eBPvzhu4A"
+private const val BuiltInFeature = "https://github.com/cezii-pixel/ReGlow/discussions"
 
 @Composable
 internal fun rememberReportLinks(): ReportLinks {
