@@ -53,6 +53,34 @@ are in `BUILD.md` in this folder.
 - Internal identifiers (`app.absentmotion` packages, `Palette.AbsentMotion`, string keys
   such as `keep_absentmotion_open_…`) are not user-visible.
 
+## Roadmap — planned for future releases (not in this build)
+
+The 5.6.3-based build above is mostly upstream AbsentMotion with a ReGlow brand on top.
+These are the planned steps to make ReGlow its own product, in rough priority order:
+
+1. **Own community backend.** Effect/preset packs and AI models are currently pinned to
+   upstream hosting (`Comett1225/AbsentMotion-Community` and the `ai-models-*` release
+   assets), credited in `NOTICE`. That free-rides upstream bandwidth. Move them to a
+   ReGlow-owned community repository/server (`cezii-pixel/ReGlow-Community` or a small
+   static host), then flip the one-line `COMMUNITY_OWNER` / `MODEL_BASE` pins.
+2. **Own Discord.** Create the ReGlow Discord server and replace the upstream invite
+   (`discord.gg/xXEHj8Sx8X` in `ReportSheet`) and the upstream bug-report form with
+   ReGlow links; bug reports should go to `cezii-pixel/ReGlow` issues.
+3. **Own web/update URLs.** Register a ReGlow domain and point `WEBSITE`, `HOME_PAGE`,
+   the site generator (`SITE_URL`) and the update channel at it. In-app updates also need
+   a ReGlow release signing key to replace `RELEASE_SIGNER` before they can be enabled.
+4. **Preview performance.** Profile the preview renderer/playback path (frame times,
+   allocations, shader warm-up, texture caching — see `tools/render_bench`) and optimise
+   it for smooth playback on mid-range phones.
+5. **Original ReGlow effects.** Grow the catalogue with effects designed for ReGlow
+   (own names, parameters and looks — not just upstream ports), following the existing
+   catalogue/lint/i18n process (`tools/effect_lint.py`, parity and tier checks).
+6. **De-identify from AbsentMotion.** Progressively replace upstream internals: Kotlin
+   namespace `app.absentmotion` -> `app.reglow` (JNI names, tools, tests), a project
+   format migration that still reads `am="app.absentmotion"` files, own screenshots,
+   site art and effect thumbnails, and eventually an own 1.x version line.
+7. **Bug fixes.** Ongoing, tracked in this repository's issues.
+
 ## Known leftovers / TODO
 
 - Fastlane phone screenshots and the site/effects thumbnail images still show the upstream
