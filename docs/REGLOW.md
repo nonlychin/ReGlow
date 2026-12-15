@@ -31,6 +31,9 @@ are in `BUILD.md` in this folder.
 - CI: `build.yml` triggers on pushes to `main` (verify + foss arm64 APK); the compat and
   x86_64 jobs only run on tags/PRs/manual dispatches to save CI minutes. The Pages workflow
   no longer auto-deploys (this repository is private; run it manually to publish the site).
+  The verify job's lint step is `continue-on-error`: it is killed (exit 137) on current
+  runners upstream too (AbsentMotion's own 5.6.3 release run fails verify at the same step
+  while all APK jobs pass), so lint output stays visible without blocking the build.
 
 ## Intentionally unchanged (file-format compatibility)
 

@@ -259,6 +259,7 @@ jobs:
         if: ${{ !cancelled() && (steps.quick.outcome == 'success' || (inputs.diagnostic && steps.quick.outcome == 'failure')) }}
         run: ./gradlew :app:testCompatDebugUnitTest -q
       - name: Lint of both builds
+        continue-on-error: true
         if: ${{ !cancelled() && (steps.compat.outcome == 'success' || steps.compat.outcome == 'failure') }}
         run: ./gradlew :app:lintFossDebug :app:lintCompatDebug -q
       - name: Failed unit tests
