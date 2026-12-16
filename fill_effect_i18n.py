@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Fill missing effect translation units with English source text across all
-language i18n files. Effect names/descriptions fall back to English in the app
-when the translation is blank, but the i18n check requires an explicit entry in
-every language file. Run this after adding new effects."""
 import json
 from pathlib import Path
 
