@@ -92,5 +92,5 @@ glitch = {
 for name, obj in [("reglow-neon", neon), ("reglow-prism", prism), ("reglow-glitch", glitch)]:
     p = E / f"{name}.json"
     p.write_text(json.dumps(obj, indent=1) + "\n", encoding="utf-8")
-    json.load(open(p, encoding="utf-8"))  # validate
+    json.load(open(p, encoding="utf-8"))
     print("wrote + validated", p)
