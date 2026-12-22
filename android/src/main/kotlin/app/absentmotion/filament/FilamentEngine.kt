@@ -10,6 +10,7 @@ import com.google.android.filament.IndexBuffer
 import com.google.android.filament.Material
 import com.google.android.filament.Renderer
 import com.google.android.filament.RenderTarget
+import com.google.android.filament.RenderTarget.AttachmentPoint
 import com.google.android.filament.Scene
 import com.google.android.filament.SwapChain
 import com.google.android.filament.Texture
@@ -82,7 +83,7 @@ internal class FilamentEngine private constructor(
                 .build(engine)
             readbackTexture = tex
             val rt = RenderTarget.Builder()
-                .texture(RenderTarget.AttachmentPoint.COLOR0, tex)
+                .texture(AttachmentPoint.COLOR0, tex)
                 .build(engine)
             renderTarget = rt
             view!!.setRenderTarget(rt)
