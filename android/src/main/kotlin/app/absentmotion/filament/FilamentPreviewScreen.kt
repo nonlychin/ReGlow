@@ -1,13 +1,11 @@
 package app.absentmotion.filament
 
-import android.content.Context
 import android.graphics.SurfaceTexture
 import android.util.Size
 import android.view.TextureView
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.platform.AndroidView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -24,7 +22,7 @@ internal fun FilamentPreviewScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val engine = remember { FilamentEngine().create(context, Size(540, 720)) }
+    val engine = remember { FilamentEngine.create(context, Size(540, 720)) }
 
     DisposableEffect(Unit) {
         engine.init()

@@ -130,7 +130,7 @@ internal fun PosePanel(state: EditorState, layer: Layer, modifier: Modifier = Mo
                 val description = stringResource(if (keyed) R.string.a11y_remove_keyframe else R.string.a11y_add_keyframe)
                 Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (keyed) PanelIcons.KeyframeRemove else PanelIcons.Keyframe, description, Modifier.size(20.dp), tint = Am.OnDark)
-                    Text(description, color = Am.OnDark, fontSize = 13.sp, Modifier.padding(start = 8.dp))
+                    Text(text = description, color = Am.OnDark, fontSize = 13.sp, Modifier.padding(start = 8.dp))
                 }
             }
         }

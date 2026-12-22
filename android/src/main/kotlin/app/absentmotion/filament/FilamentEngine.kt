@@ -169,7 +169,6 @@ internal class FilamentEngine private constructor(
     }
 
     @Suppress("unused")
-    @GuardedBy("lock")
     internal data class SimpleQuad(
         val vertexBuffer: VertexBuffer?,
         val indexBuffer: IndexBuffer?,
