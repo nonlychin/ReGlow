@@ -49,6 +49,7 @@ import app.absentmotion.platform.Log
 import app.absentmotion.platform.readAtMost
 import app.absentmotion.platform.versionName
 import app.absentmotion.ui.theme.Am
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
