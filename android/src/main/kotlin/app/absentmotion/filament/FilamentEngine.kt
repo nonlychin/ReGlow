@@ -43,7 +43,7 @@ internal class FilamentEngine private constructor(
     private var camera: Camera? = null
 
     @GuardedBy("lock")
-    private var cameraEntity: Long = 0
+    private var cameraEntity: Int = 0
 
     @GuardedBy("lock")
     private var swapChain: SwapChain? = null
@@ -82,7 +82,7 @@ internal class FilamentEngine private constructor(
 
     private fun setupCamera() {
         val cam = camera ?: return
-        cam.setProjection(45.0f, size.width.toFloat() / size.height.toFloat(), 0.1f, 10.0f)
+        cam.setProjection(45.0, size.width.toDouble() / size.height.toDouble(), 0.1, 10.0)
     }
 
     fun createSwapChain(surfaceTexture: SurfaceTexture) {

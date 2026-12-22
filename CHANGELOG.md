@@ -8,6 +8,18 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.6.4]
+
+### Added
+- Filament 3D renderer experiment on the `experiment/3d-filament-bridge` branch: FilamentEngine, FilamentPreviewScreen and FilamentExportBridge, isolated from the production pipeline.
+- New locale strings for report submission, feature suggestion, submission page, update page and update body, added to all 25 language files.
+
+### Changed
+- ModelPosePanel now imports `fillMaxSize` so the pose keyframe button renders correctly.
+
+### Fixed
+- Filament engine setup uses the correct Java API types (`Int` camera entity, `Double` projection) and no longer leaves unverified `//` comments or parity entries.
+
 ## [5.6.3]
 
 ### Added

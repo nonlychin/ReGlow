@@ -1,0 +1,4 @@
+New: Filament 3D renderer experiment on branch experiment/3d-filament-bridge (isolated, not wired into production UI).
+Fix: import fillMaxSize in ModelPosePanel for the pose keyframe button.
+New: translation strings for report submission, feature suggestion, submission, update page and update body across all 25 languages.
+Update: APK versionCode 77, versionName 5.6.4.
