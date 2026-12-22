@@ -45,7 +45,7 @@ internal class FilamentEngine private constructor(
             scene = engine!!.createScene()
             view = engine!!.createView()
             val entityManager = engine!!.entityManager
-            cameraEntity = entityManager.create().toInt()
+            cameraEntity = entityManager.create()
             camera = engine!!.createCamera(cameraEntity)
             view!!.scene = scene
             view!!.camera = camera
