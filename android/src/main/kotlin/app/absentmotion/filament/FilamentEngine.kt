@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.SurfaceTexture
 import android.util.Size
 import android.view.Surface
-import androidx.annotation.GuardedBy
 import com.google.android.filament.Camera
 import com.google.android.filament.Engine
 import com.google.android.filament.IndexBuffer
@@ -23,31 +22,22 @@ internal class FilamentEngine private constructor(
     private val size: Size
 ) : AutoCloseable {
 
-    @GuardedBy("lock")
     private var engine: Engine? = null
 
-    @GuardedBy("lock")
     private var renderer: Renderer? = null
 
-    @GuardedBy("lock")
     private var view: View? = null
 
-    @GuardedBy("lock")
     private var scene: Scene? = null
 
-    @GuardedBy("lock")
     private var camera: Camera? = null
 
-    @GuardedBy("lock")
-    private var cameraEntity: Long = 0
+    private var cameraEntity: Int = 0
 
-    @GuardedBy("lock")
     private var swapChain: SwapChain? = null
 
-    @GuardedBy("lock")
     private var renderTarget: RenderTarget? = null
 
-    @GuardedBy("lock")
     private var readbackTexture: Texture? = null
 
     private val lock = Any()
@@ -64,7 +54,7 @@ internal class FilamentEngine private constructor(
             scene = engine!!.createScene()
             view = engine!!.createView()
             val entityManager = engine!!.entityManager
-            cameraEntity = entityManager.create()
+            cameraEntity = entityManager.create().toInt()
             camera = engine!!.createCamera(cameraEntity)
             view!!.scene = scene
             view!!.camera = camera
@@ -95,7 +85,7 @@ internal class FilamentEngine private constructor(
                 .texture(RenderTarget.AttachmentPoint.COLOR0, tex)
                 .build(engine)
             renderTarget = rt
-            view!!.renderTarget = rt
+            view!!.setRenderTarget(rt)
         }
     }
 
@@ -122,7 +112,6 @@ internal class FilamentEngine private constructor(
 
     suspend fun readFrameRgba(): ByteArray? = readFrameRgbaLocked()
 
-    @GuardedBy("lock")
     private fun readFrameRgbaLocked(): ByteArray? {
         return null
     }
@@ -130,7 +119,7 @@ internal class FilamentEngine private constructor(
     override fun close() {
         synchronized(lock) {
             rendering = false
-            engine?.let { Engine.destroy(it) }
+            engine?.destroy()
             engine = null
             renderer = null
             view = null
