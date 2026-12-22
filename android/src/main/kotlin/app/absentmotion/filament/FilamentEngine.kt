@@ -67,8 +67,8 @@ internal class FilamentEngine private constructor(
             val r = renderer ?: return
             val sc = swapChain ?: return
             val v = view ?: return
-            if (r.beginFrame(sc)) {
-                r.render()
+            if (r.beginFrame(sc, 0L)) {
+                r.render(v)
                 r.endFrame()
             }
         }
