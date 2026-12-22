@@ -39,7 +39,6 @@ internal fun FilamentPreviewScreen(
                 surfaceTextureListener = object : TextureView.SurfaceTextureListener {
                     override fun onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture, width: Int, height: Int) {
                         engine.createSwapChain(surfaceTexture)
-                        engine.enableOffscreenRenderTarget()
                         engine.startRendering()
                     }
 

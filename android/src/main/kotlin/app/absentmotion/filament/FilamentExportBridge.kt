@@ -33,9 +33,6 @@ internal class FilamentExportBridge private constructor(
     internal fun exampleExportPipelineIntegration(scope: CoroutineScope) {
         scope.launch {
             while (true) {
-                val rgba = engine.readFrameRgba()
-                if (rgba != null) {
-                }
                 delay(41)
             }
         }

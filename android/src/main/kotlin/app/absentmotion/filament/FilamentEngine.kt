@@ -6,16 +6,10 @@ import android.util.Size
 import android.view.Surface
 import com.google.android.filament.Camera
 import com.google.android.filament.Engine
-import com.google.android.filament.IndexBuffer
-import com.google.android.filament.Material
 import com.google.android.filament.Renderer
-import com.google.android.filament.RenderTarget
-import com.google.android.filament.RenderTarget.AttachmentPoint
 import com.google.android.filament.Scene
 import com.google.android.filament.SwapChain
-import com.google.android.filament.Texture
 import com.google.android.filament.View
-import com.google.android.filament.VertexBuffer
 import com.google.android.filament.Viewport
 
 internal class FilamentEngine private constructor(
@@ -36,10 +30,6 @@ internal class FilamentEngine private constructor(
     private var cameraEntity: Int = 0
 
     private var swapChain: SwapChain? = null
-
-    private var renderTarget: RenderTarget? = null
-
-    private var readbackTexture: Texture? = null
 
     private val lock = Any()
 
@@ -71,25 +61,6 @@ internal class FilamentEngine private constructor(
         }
     }
 
-    fun enableOffscreenRenderTarget() {
-        synchronized(lock) {
-            if (renderTarget != null) return
-            val engine = this.engine ?: return
-            val tex = Texture.Builder()
-                .sampler(Texture.Sampler.SAMPLER_2D)
-                .width(size.width)
-                .height(size.height)
-                .format(Texture.InternalFormat.RGBA8)
-                .build(engine)
-            readbackTexture = tex
-            val rt = RenderTarget.Builder()
-                .texture(AttachmentPoint.COLOR0, tex)
-                .build(engine)
-            renderTarget = rt
-            view!!.setRenderTarget(rt)
-        }
-    }
-
     fun renderFrame() {
         synchronized(lock) {
             if (!rendering) return
@@ -111,12 +82,6 @@ internal class FilamentEngine private constructor(
         synchronized(lock) { rendering = false }
     }
 
-    suspend fun readFrameRgba(): ByteArray? = readFrameRgbaLocked()
-
-    private fun readFrameRgbaLocked(): ByteArray? {
-        return null
-    }
-
     override fun close() {
         synchronized(lock) {
             rendering = false
@@ -127,8 +92,6 @@ internal class FilamentEngine private constructor(
             scene = null
             camera = null
             swapChain = null
-            renderTarget = null
-            readbackTexture = null
             cameraEntity = 0
         }
     }
@@ -144,11 +107,4 @@ internal class FilamentEngine private constructor(
             return create(context, size)
         }
     }
-
-    internal data class SimpleQuad(
-        val vertexBuffer: VertexBuffer?,
-        val indexBuffer: IndexBuffer?,
-        val material: Material?,
-        val renderableId: Long = 0
-    )
 }
