@@ -854,7 +854,7 @@
     <string name="report_button">複製並回報</string>
     <string name="report_title">複製並回報</string>
     <string name="report_copied">詳細資訊已複製。請貼到回報內容中。</string>
-    <string name="report_github">GitHub問題回報</string>
+    <string name="report_github">回報問題</string>
     <string name="report_discord">Discord</string>
     <string name="report_form">錯誤回報表單</string>
     <string name="report_open_failed">無法開啟專案。</string>
@@ -3467,4 +3467,9 @@
     <string name="sprite_record">錄製</string>
     <string name="sprite_run">跑步</string>
     <string name="sprite_sprint">衝刺</string>
+    <string name="settings_submission">提交作品</string>
+    <string name="update_page">更新頁面</string>
+    <string name="update_available_body">ReGlow 有新版本了。開啟 ReGlow 即可下載。</string>
+    <string name="report_suggest_feature">建議功能</string>
+    <string name="report_submission">提交作品</string>
 </resources>

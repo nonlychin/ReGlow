@@ -868,7 +868,7 @@
     <string name="report_button">Copier et signaler</string>
     <string name="report_title">Copier et signaler</string>
     <string name="report_copied">Les détails ont été copiés. Collez-les dans votre signalement.</string>
-    <string name="report_github">Ticket GitHub</string>
+    <string name="report_github">Signaler un problème</string>
     <string name="report_discord">Discord</string>
     <string name="report_form">Formulaire de signalement de bug</string>
     <string name="report_open_failed">Un projet n’a pas pu être ouvert.</string>
@@ -3555,4 +3555,9 @@
     <string name="sprite_record">Enregistrer</string>
     <string name="sprite_run">Course</string>
     <string name="sprite_sprint">Sprint</string>
+    <string name="settings_submission">Envoyer votre travail</string>
+    <string name="update_page">Page de mise à jour</string>
+    <string name="update_available_body">Une nouvelle version de ReGlow est prête. Ouvrez ReGlow pour la télécharger.</string>
+    <string name="report_suggest_feature">Suggérer une fonctionnalité</string>
+    <string name="report_submission">Envoyer votre travail</string>
 </resources>

@@ -854,7 +854,7 @@
     <string name="report_button">복사 후 보고</string>
     <string name="report_title">복사 후 보고</string>
     <string name="report_copied">상세 내용을 복사했습니다. 보고서에 붙여넣으세요.</string>
-    <string name="report_github">GitHub 이슈</string>
+    <string name="report_github">문제 신고</string>
     <string name="report_discord">Discord</string>
     <string name="report_form">버그 보고 양식</string>
     <string name="report_open_failed">프로젝트를 열 수 없습니다.</string>
@@ -3467,4 +3467,9 @@
     <string name="sprite_record">기록</string>
     <string name="sprite_run">달리기</string>
     <string name="sprite_sprint">스프린트</string>
+    <string name="settings_submission">작업 제출</string>
+    <string name="update_page">업데이트 페이지</string>
+    <string name="update_available_body">새 ReGlow 버전을 사용할 수 있습니다. 다운로드하려면 ReGlow를 여세요.</string>
+    <string name="report_suggest_feature">기능 제안</string>
+    <string name="report_submission">작업 제출</string>
 </resources>

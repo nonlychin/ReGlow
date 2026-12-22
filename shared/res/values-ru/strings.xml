@@ -875,7 +875,7 @@
     <string name="report_button">Копировать и сообщить</string>
     <string name="report_title">Копировать и сообщить</string>
     <string name="report_copied">Данные скопированы. Вставьте их в сообщение об ошибке.</string>
-    <string name="report_github">Обращение на GitHub</string>
+    <string name="report_github">Сообщить о проблеме</string>
     <string name="report_discord">Discord</string>
     <string name="report_form">Форма сообщения об ошибке</string>
     <string name="report_open_failed">Не удалось открыть проект.</string>
@@ -3599,4 +3599,9 @@
     <string name="sprite_record">Запись</string>
     <string name="sprite_run">Бег</string>
     <string name="sprite_sprint">Спринт</string>
+    <string name="settings_submission">Отправить свою работу</string>
+    <string name="update_page">Страница обновления</string>
+    <string name="update_available_body">Доступна новая версия ReGlow. Откройте ReGlow, чтобы скачать её.</string>
+    <string name="report_suggest_feature">Предложить функцию</string>
+    <string name="report_submission">Отправить свою работу</string>
 </resources>

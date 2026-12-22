@@ -861,7 +861,7 @@
     <string name="report_button">कॉपी करें और रिपोर्ट करें</string>
     <string name="report_title">कॉपी करें और रिपोर्ट करें</string>
     <string name="report_copied">जानकारी कॉपी हो गई है। इसे अपनी रिपोर्ट में पेस्ट करें।</string>
-    <string name="report_github">GitHub इश्यू</string>
+    <string name="report_github">समस्या रिपोर्ट करें</string>
     <string name="report_discord">Discord</string>
     <string name="report_form">बग रिपोर्ट फ़ॉर्म</string>
     <string name="report_open_failed">एक प्रोजेक्ट नहीं खुल सका।</string>
@@ -3511,4 +3511,9 @@
     <string name="sprite_record">रिकॉर्ड</string>
     <string name="sprite_run">दौड़ें</string>
     <string name="sprite_sprint">स्प्रिंट</string>
+    <string name="settings_submission">अपना काम सबमिट करें</string>
+    <string name="update_page">पेज अपडेट करें</string>
+    <string name="update_available_body">ReGlow का नया संस्करण तैयार है। डाउनलोड करने के लिए ReGlow खोलें।</string>
+    <string name="report_suggest_feature">फ़ीचर सुझाएँ</string>
+    <string name="report_submission">अपना काम सबमिट करें</string>
 </resources>

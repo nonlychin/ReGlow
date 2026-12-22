@@ -861,7 +861,7 @@
     <string name="report_button">Kopyala ve bildir</string>
     <string name="report_title">Kopyala ve bildir</string>
     <string name="report_copied">Ayrıntılar kopyalandı. Bunları raporunuza yapıştırın.</string>
-    <string name="report_github">GitHub sorunu</string>
+    <string name="report_github">Sorun bildir</string>
     <string name="report_discord">Discord</string>
     <string name="report_form">Hata bildirim formu</string>
     <string name="report_open_failed">Bir proje açılamadı.</string>
@@ -3511,4 +3511,9 @@
     <string name="sprite_record">Kayıt</string>
     <string name="sprite_run">Koş</string>
     <string name="sprite_sprint">Sprint</string>
+    <string name="settings_submission">Çalışmanı gönder</string>
+    <string name="update_page">Güncelleme sayfası</string>
+    <string name="update_available_body">Yeni ReGlow sürümü hazır. İndirmek için ReGlow uygulamasını aç.</string>
+    <string name="report_suggest_feature">Özellik öner</string>
+    <string name="report_submission">Çalışmanı gönder</string>
 </resources>

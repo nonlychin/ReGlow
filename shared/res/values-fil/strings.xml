@@ -861,7 +861,7 @@
     <string name="report_button">Kopyahin at iulat</string>
     <string name="report_title">Kopyahin at iulat</string>
     <string name="report_copied">Nakopya ang mga detalye. I-paste ang mga ito sa iyong ulat.</string>
-    <string name="report_github">Isyu sa GitHub</string>
+    <string name="report_github">Mag-ulat ng problema</string>
     <string name="report_discord">Discord</string>
     <string name="report_form">Form ng ulat ng bug</string>
     <string name="report_open_failed">Hindi mabuksan ang isang proyekto.</string>
@@ -3511,4 +3511,9 @@
     <string name="sprite_record">I-record</string>
     <string name="sprite_run">Takbo</string>
     <string name="sprite_sprint">Sprint</string>
+    <string name="settings_submission">Isumite ang iyong gawa</string>
+    <string name="update_page">Pahina ng update</string>
+    <string name="update_available_body">May bagong bersyon ng ReGlow. Buksan ang ReGlow para i-download ito.</string>
+    <string name="report_suggest_feature">Magmungkahi ng feature</string>
+    <string name="report_submission">Isumite ang iyong gawa</string>
 </resources>

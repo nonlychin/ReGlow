@@ -861,7 +861,7 @@
     <string name="report_button">کپی و گزارش</string>
     <string name="report_title">کپی و گزارش</string>
     <string name="report_copied">جزئیات کپی شد. آن‌ها را در گزارش خود جای‌گذاری کنید.</string>
-    <string name="report_github">مشکل در GitHub</string>
+    <string name="report_github">گزارش مشکل</string>
     <string name="report_discord">Discord</string>
     <string name="report_form">فرم گزارش خطا</string>
     <string name="report_open_failed">پروژه‌ای باز نشد.</string>
@@ -3511,4 +3511,9 @@
     <string name="sprite_record">ضبط</string>
     <string name="sprite_run">دویدن</string>
     <string name="sprite_sprint">دوی سرعت</string>
+    <string name="settings_submission">ارسال کار شما</string>
+    <string name="update_page">صفحهٔ به‌روزرسانی</string>
+    <string name="update_available_body">نسخهٔ جدید ReGlow آماده است. برای بارگیری آن ReGlow را باز کنید.</string>
+    <string name="report_suggest_feature">پیشنهاد یک قابلیت</string>
+    <string name="report_submission">ارسال کار شما</string>
 </resources>
