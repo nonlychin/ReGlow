@@ -18,22 +18,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 
-/**
- * Layar pratinjau eksperimental untuk renderer Filament.
- *
- * Tidak terhubung ke navigasi produksi ReGlow. Hanya untuk uji terpisah di
- * branch `experiment/3d-filament-bridge`.
- *
- * TODO(verify): Verifikasi AndroidView API sesuai versi Compose yang digunakan
- * ReGlow (androidx.compose.ui:ui dalam build.gradle.kts).
- */
 @Composable
 internal fun FilamentPreviewScreen(
     onFrameReady: ((ByteArray) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val engine = remember { FilamentEngine.create(context, Size(540, 720)) }
+    val engine = remember { FilamentEngine().create(context, Size(540, 720)) }
 
     DisposableEffect(Unit) {
         engine.init()
@@ -43,7 +34,6 @@ internal fun FilamentPreviewScreen(
         }
     }
 
-    // TextureView untuk menampilkan output Filament.
     AndroidView(
         modifier = modifier.fillMaxSize(),
         factory = { ctx ->
@@ -56,7 +46,6 @@ internal fun FilamentPreviewScreen(
                     }
 
                     override fun onSurfaceTextureSizeChanged(surfaceTexture: SurfaceTexture, width: Int, height: Int) {
-                        // Ukuran berubah, tidak diimplementasikan untuk eksperimen minimum.
                     }
 
                     override fun onSurfaceTextureDestroyed(surfaceTexture: SurfaceTexture): Boolean {
@@ -65,7 +54,6 @@ internal fun FilamentPreviewScreen(
                     }
 
                     override fun onSurfaceTextureUpdated(surfaceTexture: SurfaceTexture) {
-                        // Setiap frame terupdate di sini; bisa memicu readback jika diperlukan.
                     }
                 }
             }
@@ -73,7 +61,6 @@ internal fun FilamentPreviewScreen(
         update = { }
     )
 
-    // Loop rendering sederhana (eksperimental, ~24 fps).
     val scope = remember { CoroutineScope(Dispatchers.Default) }
     DisposableEffect(Unit) {
         val job = scope.launch {
@@ -81,7 +68,7 @@ internal fun FilamentPreviewScreen(
                 withContext(Dispatchers.Main) {
                     engine.renderFrame()
                 }
-                delay(41) // ~24 fps
+                delay(41)
             }
         }
         onDispose { job.cancel() }

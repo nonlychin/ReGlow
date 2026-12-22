@@ -14,19 +14,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 
-/**
- * Jembatan konsep: mentransfer frame render Filament ke pipeline eksport
- * ReGlow yang sudah ada (EngineThread.exportSession { still(...) }).
- *
- * Kelas ini TIDAK mengubah kode produksi ReGlow. Hanya menunjukkan bagaimana
- * buffer RGBA dari Filament dapat disisipkan ke Exporter.kt / VideoExport.kt
- * / GifEstimate.kt tanpa sentuh kode produksi.
- *
- * TODO(verify): Implementasi sebenarnya tergantung pada:
- * 1. Apakah Filament Java API mendukung readPixels dari RenderTarget.
- * 2. Jika tidak, perlu wrapper C++ JNI minimal untuk readback texel.
- * 3. Atau render langsung ke SwapChain dan tangkap melalui ImageReader.
- */
 internal class FilamentExportBridge private constructor(
     private val engine: FilamentEngine,
     private val width: Int,
@@ -44,9 +31,11 @@ internal class FilamentExportBridge private constructor(
     private constructor(engine: FilamentEngine, size: android.util.Size) :
         this(engine, size.width, size.height) {}
 
-    @JvmStatic
-    fun create(engine: FilamentEngine, size: android.util.Size): FilamentExportBridge {
-        return FilamentExportBridge(engine, size)
+    companion object {
+        @JvmStatic
+        fun create(engine: FilamentEngine, size: android.util.Size): FilamentExportBridge {
+            return FilamentExportBridge(engine, size)
+        }
     }
 
     fun setupImageReader() {
@@ -76,20 +65,16 @@ internal class FilamentExportBridge private constructor(
             val rowStart = y * rowStride
             for (x in 0 until w) {
                 val pixelIdx = rowStart + x * pixelStride
-                bytes[outIdx + 0] = buffer[pixelIdx + 0] // R
-                bytes[outIdx + 1] = buffer[pixelIdx + 1] // G
-                bytes[outIdx + 2] = buffer[pixelIdx + 2] // B
-                bytes[outIdx + 3] = buffer[pixelIdx + 3] // A
+                bytes[outIdx + 0] = buffer[pixelIdx + 0]
+                bytes[outIdx + 1] = buffer[pixelIdx + 1]
+                bytes[outIdx + 2] = buffer[pixelIdx + 2]
+                bytes[outIdx + 3] = buffer[pixelIdx + 3]
                 outIdx += 4
             }
         }
         return bytes
     }
 
-    /**
-     * Mulai membaca frame dari ImageReader dan mengirimkan ke callback.
-     * Hasilnya dapat diteruskan ke EngineThread.exportSession { still(...) }.
-     */
     fun startFrameCapture(onFrame: (ByteArray) -> Unit) {
         frameCallback = onFrame
     }
@@ -98,24 +83,14 @@ internal class FilamentExportBridge private constructor(
         frameCallback = null
     }
 
-    /**
-     * Contoh penggunaan: setiap frame yang diterima dikirim ke Exporter.
-     * Kode ini hanya ilustrasi, tidak memanggil kode produksi ReGlow langsung.
-     *
-     * Susunan konseptual:
-     *   engine.readFrameRgba() -> bytes
-     *   Exporter.kt / VideoExport.kt -> video/GIF/sequence
-     */
     @VisibleForTesting
     internal fun exampleExportPipelineIntegration(scope: CoroutineScope) {
         scope.launch {
             while (true) {
                 val rgba = engine.readFrameRgba()
                 if (rgba != null) {
-                    // TODO: kirim rgba ke EngineThread.exportSession { still(...) }
-                    // tanpa mengubah kode produksi.
                 }
-                delay(41) // ~24 fps
+                delay(41)
             }
         }
     }
@@ -127,9 +102,5 @@ internal class FilamentExportBridge private constructor(
         imageReader?.close()
         imageReader = null
         handlerThread.quitSafely()
-    }
-
-    override fun finalize() {
-        try { close() } finally { super.finalize() }
     }
 }

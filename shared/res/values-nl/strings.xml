@@ -3511,4 +3511,9 @@
     <string name="sprite_record">Opnemen</string>
     <string name="sprite_run">Rennen</string>
     <string name="sprite_sprint">Sprinten</string>
+    <string name="report_submission">Submit your work</string>
+    <string name="report_suggest_feature">Suggest a feature</string>
+    <string name="settings_submission">Submit your work</string>
+    <string name="update_available_body">A new version of ReGlow is ready. Open ReGlow to download it.</string>
+    <string name="update_page">Update page</string>
 </resources>
