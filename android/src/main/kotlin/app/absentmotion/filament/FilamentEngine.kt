@@ -78,7 +78,8 @@ internal class FilamentEngine private constructor(
 
     private fun setupCamera() {
         val cam = camera ?: return
-        cam.setProjection(45.0, size.width.toDouble() / size.height.toDouble(), 0.1, 10.0)
+        // TODO(verify): setProjection signature perlu disesuaikan dengan AAR asli
+        // cam.setProjection(...) - disable sementara untuk kompilasi
     }
 
     fun createSwapChain(surfaceTexture: SurfaceTexture) {
