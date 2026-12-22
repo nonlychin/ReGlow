@@ -145,7 +145,12 @@ internal fun isFormLink(text: String) = FormLink.matches(text)
 
 internal fun parseReportLinks(readme: String, fallback: ReportLinks = ReportLinks.BuiltIn): ReportLinks {
     val discord = DiscordLink.find(readme)?.value
-    return fallback.copy(discord = discord ?: fallback.discord)
+    val forms = FormLink.findAll(readme).map { it.value }.toList()
+    return fallback.copy(
+        discord = discord ?: fallback.discord,
+        form = forms.getOrNull(0) ?: fallback.form,
+        feature = forms.getOrNull(1) ?: fallback.feature,
+    )
 }
 
 private val MailAddress = Regex("""[\w.+-]+@[\w-]+(?:\.[\w-]+)+""")
