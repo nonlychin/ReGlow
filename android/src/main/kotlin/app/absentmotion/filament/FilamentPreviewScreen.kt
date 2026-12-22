@@ -28,11 +28,11 @@ internal fun FilamentPreviewScreen(
         engine.init()
         onDispose {
             engine.stopRendering()
-            engine.release()
+            engine.close()
         }
     }
 
-    AndroidView(
+    AndroidView<TextureView>(
         modifier = modifier.fillMaxSize(),
         factory = { ctx ->
             TextureView(ctx).apply {

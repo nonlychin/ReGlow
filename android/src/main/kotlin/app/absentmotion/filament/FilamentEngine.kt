@@ -21,7 +21,7 @@ import com.google.android.filament.Viewport
 internal class FilamentEngine private constructor(
     private val context: Context,
     private val size: Size
-) {
+) : AutoCloseable {
 
     @GuardedBy("lock")
     private var engine: Engine? = null
@@ -39,7 +39,7 @@ internal class FilamentEngine private constructor(
     private var camera: Camera? = null
 
     @GuardedBy("lock")
-    private var cameraEntity: Int = 0
+    private var cameraEntity: Long = 0
 
     @GuardedBy("lock")
     private var swapChain: SwapChain? = null
@@ -56,10 +56,6 @@ internal class FilamentEngine private constructor(
 
     private constructor(context: Context) : this(context, Size(540, 720)) {}
 
-    fun create(context: Context, size: Size = Size(540, 720)): FilamentEngine {
-        return FilamentEngine(context.applicationContext, size)
-    }
-
     fun init() {
         synchronized(lock) {
             if (engine != null) return
@@ -70,23 +66,16 @@ internal class FilamentEngine private constructor(
             val entityManager = engine!!.entityManager
             cameraEntity = entityManager.create()
             camera = engine!!.createCamera(cameraEntity)
-            setupCamera()
             view!!.scene = scene
             view!!.camera = camera
         }
-    }
-
-    private fun setupCamera() {
-        val cam = camera ?: return
-        // TODO(verify): setProjection signature perlu disesuaikan dengan AAR asli
-        // cam.setProjection(...) - disable sementara untuk kompilasi
     }
 
     fun createSwapChain(surfaceTexture: SurfaceTexture) {
         synchronized(lock) {
             val engine = this.engine ?: return
             val surface = Surface(surfaceTexture)
-            swapChain = engine.createSwapChain(surface, SwapChain.CONFIG_READABLE)
+            swapChain = engine.createSwapChain(surface)
             view!!.viewport = Viewport(0, 0, size.width, size.height)
         }
     }
@@ -106,7 +95,7 @@ internal class FilamentEngine private constructor(
                 .texture(RenderTarget.AttachmentPoint.COLOR0, tex)
                 .build(engine)
             renderTarget = rt
-            view!!.setRenderTarget(rt)
+            view!!.renderTarget = rt
         }
     }
 
@@ -138,7 +127,7 @@ internal class FilamentEngine private constructor(
         return null
     }
 
-    fun release() {
+    override fun close() {
         synchronized(lock) {
             rendering = false
             engine?.let { Engine.destroy(it) }
@@ -156,12 +145,16 @@ internal class FilamentEngine private constructor(
 
     companion object {
         @JvmStatic
+        fun create(context: Context, size: Size = Size(540, 720)): FilamentEngine {
+            return FilamentEngine(context.applicationContext, size)
+        }
+
+        @JvmStatic
         fun newInstance(context: Context, size: Size): FilamentEngine {
             return create(context, size)
         }
     }
 
-    @Suppress("unused")
     internal data class SimpleQuad(
         val vertexBuffer: VertexBuffer?,
         val indexBuffer: IndexBuffer?,

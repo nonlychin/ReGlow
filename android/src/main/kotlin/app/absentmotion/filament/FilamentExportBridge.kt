@@ -1,11 +1,8 @@
 package app.absentmotion.filament
 
-import android.view.Surface
-import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 internal class FilamentExportBridge private constructor(
     private val engine: FilamentEngine,
@@ -33,7 +30,6 @@ internal class FilamentExportBridge private constructor(
         frameCallback = null
     }
 
-    @VisibleForTesting
     internal fun exampleExportPipelineIntegration(scope: CoroutineScope) {
         scope.launch {
             while (true) {
