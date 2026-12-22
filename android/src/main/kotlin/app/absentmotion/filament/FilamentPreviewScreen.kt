@@ -5,18 +5,18 @@ import android.graphics.SurfaceTexture
 import android.util.Size
 import android.view.TextureView
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.platform.AbstractComposeView
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.platform.andoridView // verified below
+import androidx.compose.ui.platform.AndroidView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
 
 /**
  * Layar pratinjau eksperimental untuk renderer Filament.
@@ -24,14 +24,13 @@ import kotlinx.coroutines.withContext
  * Tidak terhubung ke navigasi produksi ReGlow. Hanya untuk uji terpisah di
  * branch `experiment/3d-filament-bridge`.
  *
- * TODO(verify): androidx.compose.ui.platform.andoridView mungkin perlu diimpor
- * sebagai androidx.compose.ui.platform.AndroidView (tergantung versi Compose).
- * Sesuaikan impor jika diperlukan.
+ * TODO(verify): Verifikasi AndroidView API sesuai versi Compose yang digunakan
+ * ReGlow (androidx.compose.ui:ui dalam build.gradle.kts).
  */
 @Composable
 internal fun FilamentPreviewScreen(
     onFrameReady: ((ByteArray) -> Unit)? = null,
-    modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier
+    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val engine = remember { FilamentEngine.create(context, Size(540, 720)) }
@@ -45,13 +44,13 @@ internal fun FilamentPreviewScreen(
     }
 
     // TextureView untuk menampilkan output Filament.
-    androidx.compose.ui.platform.AndroidView(
+    AndroidView(
         modifier = modifier.fillMaxSize(),
         factory = { ctx ->
             TextureView(ctx).apply {
                 surfaceTextureListener = object : TextureView.SurfaceTextureListener {
                     override fun onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture, width: Int, height: Int) {
-                        engine.bindSurface(surfaceTexture)
+                        engine.createSwapChain(surfaceTexture)
                         engine.enableOffscreenRenderTarget()
                         engine.startRendering()
                     }
@@ -74,7 +73,7 @@ internal fun FilamentPreviewScreen(
         update = { }
     )
 
-    // Loop rendering sederhana (eksperimental).
+    // Loop rendering sederhana (eksperimental, ~24 fps).
     val scope = remember { CoroutineScope(Dispatchers.Default) }
     DisposableEffect(Unit) {
         val job = scope.launch {
@@ -82,8 +81,7 @@ internal fun FilamentPreviewScreen(
                 withContext(Dispatchers.Main) {
                     engine.renderFrame()
                 }
-                // ~24 fps (sekitar 41 ms per frame)
-                kotlinx.coroutines.delay(41)
+                delay(41) // ~24 fps
             }
         }
         onDispose { job.cancel() }

@@ -5,7 +5,6 @@ import android.graphics.SurfaceTexture
 import android.util.Size
 import android.view.Surface
 import androidx.annotation.GuardedBy
-import androidx.annotation.VisibleForTesting
 import com.google.android.filament.Camera
 import com.google.android.filament.Engine
 import com.google.android.filament.IndexBuffer
@@ -13,6 +12,7 @@ import com.google.android.filament.Material
 import com.google.android.filament.Renderer
 import com.google.android.filament.RenderTarget
 import com.google.android.filament.Scene
+import com.google.android.filament.SwapChain
 import com.google.android.filament.Texture
 import com.google.android.filament.View
 import com.google.android.filament.VertexBuffer
@@ -28,9 +28,16 @@ import kotlinx.coroutines.withContext
  * Kelas ini TIDAK terhubung ke kode produksi ReGlow. Digunakan hanya untuk uji
  * terpisah di branch `experiment/3d-filament-bridge`.
  *
- * Peringatan: beberapa method API Filament Java perlu diverifikasi terhadap
- * versi AAR yang sebenarnya (com.google.android.filament:filament-android:1.44.0).
- * Jika method tidak ditemukan, sesuaikan dengan class yang tersedia di AAR.
+ * API yang digunakan sesuai dengan com.google.android.filament:filament-android.
+ * Referensi: https://github.com/google/filament/tree/main/android/filament-android
+ *
+ * Arsitektur render:
+ *   Engine -> SwapChain (native surface), Renderer, Scene, View, Camera
+ *   Loop: renderer.beginFrame(swapChain) -> renderer.render(view) -> renderer.endFrame()
+ *
+ * Peringatan: Versi AAR dan nama method perlu diverifikasi saat build pertama
+ * di GitHub Actions. Jika ada method yang tidak ditemukan, sesuaikan dengan
+ * class yang tersedia di AAR yang diunduh Gradle.
  */
 internal class FilamentEngine private constructor(
     private val context: Context,
@@ -53,13 +60,16 @@ internal class FilamentEngine private constructor(
     private var camera: Camera? = null
 
     @GuardedBy("lock")
-    private var surfaceTexture: SurfaceTexture? = null
+    private var cameraEntity: Long = 0
 
     @GuardedBy("lock")
-    private var surface: Surface? = null
+    private var swapChain: SwapChain? = null
 
     @GuardedBy("lock")
     private var renderTarget: RenderTarget? = null
+
+    @GuardedBy("lock")
+    private var readbackTexture: Texture? = null
 
     private val lock = Any()
 
@@ -70,79 +80,95 @@ internal class FilamentEngine private constructor(
     }
 
     /**
-     * Buat instance [FilamentEngine] dan inisialisasi mesin Filament.
+     * Buat instance [FilamentEngine].
      */
     @JvmStatic
     fun create(context: Context, size: Size = Size(540, 720)): FilamentEngine {
         return FilamentEngine(context.applicationContext, size)
     }
 
+    /**
+     * Inisialisasi Engine, Renderer, Scene, View, Camera.
+     * Harus dipanggil sebelum [createSwapChain].
+     */
     fun init() {
         synchronized(lock) {
             if (engine != null) return
-            // TODO(verify): Engine.create() adalah API publik Filament Java.
-            engine = com.google.android.filament.Filament.create()
-            renderer = Renderer.Builder().build(engine!!)
-            view = View.Builder().build(engine!!)
-            scene = Scene.Builder().build(engine!!)
-            camera = Camera.Builder().build(engine!!)
+            // Engine.create() adalah entry point statis Filament Java.
+            engine = Engine.create()
+            renderer = engine!!.createRenderer()
+            scene = engine!!.createScene()
+            view = engine!!.createView()
+            // Camera perlu Entity dari EntityManager.
+            val entityManager = engine!!.entityManager
+            cameraEntity = entityManager.create()
+            camera = engine!!.createCamera(cameraEntity)
             setupCamera()
+            view!!.scene = scene
+            view!!.camera = camera
         }
     }
 
     private fun setupCamera() {
         val cam = camera ?: return
-        // TODO(verify): Camera.Builder API perlu disesuaikan dengan versi AAR.
-        cam.setProjection(0.0, 1.0, -1.0, 1.0, 0.1, 10.0, Camera.Fov.VERTICAL)
-        cam.lookAt(
-            0.0, 0.0, 3.0, // posisi kamera
-            0.0, 0.0, 0.0, // titik dilihat
-            0.0, 1.0, 0.0  // up vector
-        )
-        view!!.camera = cam
-        view!!.scene = scene!!
+        // Proyeksi perspektif sederhana untuk uji anime 2D style.
+        cam.setProjection(45.0, size.width.toFloat() / size.height.toFloat(), 0.1, 10.0)
     }
 
     /**
-     * Bind TextureView/SurfaceTexture ke View agar dapat ditampilkan di UI.
+     * Buat SwapChain dari SurfaceTexture (untuk tampilan di UI via TextureView).
+     * CONFIG_READABLE diaktifkan agar frame bisa di-readback ke CPU untuk pipeline eksport.
      */
-    fun bindSurface(surfaceTexture: SurfaceTexture) {
+    fun createSwapChain(surfaceTexture: SurfaceTexture) {
         synchronized(lock) {
-            this.surfaceTexture = surfaceTexture
-            this.surface = Surface(surfaceTexture)
-            view!!.setSurface(surface!!)
+            val engine = this.engine ?: return
+            val surface = Surface(surfaceTexture)
+            // CONFIG_READABLE = 0x2 diperlukan untuk copyFrame/readback sumber.
+            swapChain = engine.createSwapChain(surface, SwapChain.CONFIG_READABLE)
             view!!.viewport = Viewport(0, 0, size.width, size.height)
         }
     }
 
     /**
-     * Aktifkan rendering offscreen ke RenderTarget untuk readback framebuffer
+     * Aktifkan RenderTarget offscreen untuk readback framebuffer
      * ke pipeline eksport ReGlow (still/video/GIF/image sequence).
+     * Membuat Texture 2D RGBA8 dan melekatkannya ke RenderTarget COLOR0.
      */
     fun enableOffscreenRenderTarget() {
         synchronized(lock) {
             if (renderTarget != null) return
-            // TODO(verify): RenderTarget.Builder API perlu diverifikasi.
-            val rt = RenderTarget.Builder()
-                .dimensions(size.width, size.height)
+            val engine = this.engine ?: return
+            // Buat Texture 2D RGBA8 untuk attachment render target.
+            val tex = Texture.Builder()
+                .sampler(Texture.Sampler.SAMPLER_2D)
+                .width(size.width)
+                .height(size.height)
                 .format(Texture.InternalFormat.RGBA8)
-                .build(engine!!)
+                .build(engine)
+            readbackTexture = tex
+            val rt = RenderTarget.Builder()
+                .texture(RenderTarget.AttachmentPoint.COLOR0, tex)
+                .build(engine)
             renderTarget = rt
             view!!.setRenderTarget(rt)
         }
     }
 
     /**
-     * Render satu frame. Dipanggil dari loop rendering.
+     * Render satu frame ke SwapChain atau RenderTarget.
+     * Dipanggil dari loop rendering.
      */
     fun renderFrame() {
         synchronized(lock) {
             if (!rendering) return
             val r = renderer ?: return
+            val sc = swapChain ?: return
             val v = view ?: return
-            val s = scene ?: return
-            // TODO(verify): Renderer.render API perlu diverifikasi.
-            r.render(v, s)
+            // Render loop standar Filament: beginFrame -> render -> endFrame.
+            if (r.beginFrame(sc)) {
+                r.render(v)
+                r.endFrame()
+            }
         }
     }
 
@@ -158,9 +184,11 @@ internal class FilamentEngine private constructor(
      * Baca piksel framebuffer terbaru ke ByteArray RGBA8888 untuk masukkan
      * ke EngineThread.exportSession { still(...) } di pipeline eksport ReGlow.
      *
-     * TODO(verify): Filament Java API untuk readPixels mungkin berbeda atau
-     * memerlukan C++ JNI wrapper. Jika tidak tersedia di Java, buat wrapper
-     * minimal di C++ atau render langsung ke SurfaceTexture tanpa readback.
+     * TODO(verify): Filament Java API tidak langsung menyediakan readPixels dari
+     * RenderTarget/Texture ke CPU. Opsi yang tersedia:
+     * 1. Renderer.copyFrame() ke SwapChain lain yang readable, lalu baca via ImageReader.
+     * 2. Wrapper C++ JNI minimal untuk glReadPixels dari RenderTarget FBO.
+     * Jika tidak tersedia, render langsung ke SwapChain dan skip readback.
      */
     suspend fun readFrameRgba(): ByteArray? = withContext(Dispatchers.Default) {
         synchronized(lock) {
@@ -171,29 +199,31 @@ internal class FilamentEngine private constructor(
     @GuardedBy("lock")
     private fun readFrameRgbaLocked(): ByteArray? {
         // Placeholder: implementasi readback sebenarnya tergantung API Filament.
-        // Jika RenderTarget tersedia, baca texel dari texture render target.
-        // Jika tidak, render langsung ke SurfaceTexture dan skip readback.
+        // Saat ini mengembalikan null; gunakan SwapChain langsung untuk tampilan.
         return null
     }
 
     fun release() {
         synchronized(lock) {
             rendering = false
-            surface?.release()
-            surface = null
-            surfaceTexture?.release()
-            surfaceTexture = null
-            renderTarget?.release()
+            swapChain?.let { engine?.destroy(it) }
+            swapChain = null
+            renderTarget?.let { engine?.destroy(it) }
             renderTarget = null
-            view?.release()
+            readbackTexture?.let { engine?.destroy(it) }
+            readbackTexture = null
+            view?.let { engine?.destroy(it) }
             view = null
-            scene?.release()
+            scene?.let { engine?.destroy(it) }
             scene = null
-            camera?.release()
+            if (cameraEntity != 0L) {
+                engine?.entityManager?.destroy(cameraEntity)
+                cameraEntity = 0
+            }
             camera = null
-            renderer?.release()
+            renderer?.let { engine?.destroy(it) }
             renderer = null
-            engine?.release()
+            engine?.let { Engine.destroy(it) }
             engine = null
         }
     }
@@ -211,9 +241,10 @@ internal class FilamentEngine private constructor(
 
     /**
      * Contoh geometri minimum: persegi panjang berwarna solid untuk uji render
-     * anime 2D style. Digunakan oleh [FilamentScene].
+     * anime 2D style.
      */
-    @VisibleForTesting
+    @Suppress("unused")
+    @GuardedBy("lock")
     internal data class SimpleQuad(
         val vertexBuffer: VertexBuffer?,
         val indexBuffer: IndexBuffer?,

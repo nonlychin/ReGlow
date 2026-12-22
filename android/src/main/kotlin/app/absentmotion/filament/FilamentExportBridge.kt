@@ -1,6 +1,5 @@
 package app.absentmotion.filament
 
-import android.graphics.Bitmap
 import android.graphics.ImageFormat
 import android.media.Image
 import android.media.ImageReader
@@ -8,10 +7,12 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.view.Surface
 import androidx.annotation.VisibleForTesting
+import com.google.android.filament.SwapChain
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
 
 /**
  * Jembatan konsep: mentransfer frame render Filament ke pipeline eksport
@@ -24,7 +25,7 @@ import kotlinx.coroutines.withContext
  * TODO(verify): Implementasi sebenarnya tergantung pada:
  * 1. Apakah Filament Java API mendukung readPixels dari RenderTarget.
  * 2. Jika tidak, perlu wrapper C++ JNI minimal untuk readback texel.
- * 3. Atau render langsung ke SurfaceTexture dan tangkap melalui ImageReader.
+ * 3. Atau render langsung ke SwapChain dan tangkap melalui ImageReader.
  */
 internal class FilamentExportBridge private constructor(
     private val engine: FilamentEngine,
@@ -66,14 +67,14 @@ internal class FilamentExportBridge private constructor(
         val buffer = planes[0].buffer
         val rowStride = planes[0].rowStride
         val pixelStride = planes[0].pixelStride
-        val width = image.width
-        val height = image.height
+        val w = image.width
+        val h = image.height
 
-        val bytes = ByteArray(width * height * 4)
+        val bytes = ByteArray(w * h * 4)
         var outIdx = 0
-        for (y in 0 until height) {
+        for (y in 0 until h) {
             val rowStart = y * rowStride
-            for (x in 0 until width) {
+            for (x in 0 until w) {
                 val pixelIdx = rowStart + x * pixelStride
                 bytes[outIdx + 0] = buffer[pixelIdx + 0] // R
                 bytes[outIdx + 1] = buffer[pixelIdx + 1] // G
@@ -114,7 +115,7 @@ internal class FilamentExportBridge private constructor(
                     // TODO: kirim rgba ke EngineThread.exportSession { still(...) }
                     // tanpa mengubah kode produksi.
                 }
-                kotlinx.coroutines.delay(41) // ~24 fps
+                delay(41) // ~24 fps
             }
         }
     }
