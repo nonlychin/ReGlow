@@ -145,11 +145,20 @@ internal fun isFormLink(text: String) = FormLink.matches(text)
 
 internal fun parseReportLinks(readme: String, fallback: ReportLinks = ReportLinks.BuiltIn): ReportLinks {
     val discord = DiscordLink.find(readme)?.value
-    val forms = FormLink.findAll(readme).map { it.value }.toList()
+    val bugLines = BugLine.findAll(readme).map { it.range }
+    val featureLines = FeatureLine.findAll(readme).map { it.range }
+    fun isBug(range: IntRange): Boolean {
+        val bugDist = bugLines.minOfOrNull { minOf(abs(it.first - range.first), abs(it.last - range.last)) }
+        val featureDist = featureLines.minOfOrNull { minOf(abs(it.first - range.first), abs(it.last - range.last)) }
+        if (bugDist == null) return featureDist == null
+        if (featureDist == null) return true
+        return bugDist <= featureDist
+    }
+    val forms = FormLink.findAll(readme).map { it.range to it.value }.toList()
     return fallback.copy(
         discord = discord ?: fallback.discord,
-        form = forms.getOrNull(0) ?: fallback.form,
-        feature = forms.getOrNull(1) ?: fallback.feature,
+        form = forms.firstOrNull { (r, _) -> isBug(r) }?.second ?: fallback.form,
+        feature = forms.firstOrNull { (r, _) -> !isBug(r) }?.second ?: fallback.feature,
     )
 }
 
