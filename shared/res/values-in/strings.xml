@@ -199,6 +199,7 @@
     <string name="settings_about">Tentang</string>
     <string name="settings_report_issue">Laporkan masalah</string>
     <string name="settings_suggest_feature">Sarankan fitur</string>
+    <string name="settings_submission">Tambahkan kirimanmu</string>
     <string name="join_discord">Gabung ke Discord</string>
     <string name="alight_reimport_tip">Impor Alight Motion lama: impor lagi dari Alight Motion untuk tampilan terbaru.</string>
     <string name="settings_help">Bantuan</string>
@@ -332,7 +333,9 @@
     <string name="update_check_on_open">Periksa versi baru setiap kali aplikasi dibuka</string>
     <string name="update_check_note">Hanya menanyakan nomor versi terbaru ke GitHub.</string>
     <string name="update_check_now">Periksa Pembaruan</string>
+    <string name="update_page">Halaman pembaruan</string>
     <string name="update_available">ReGlow %1$s tersedia</string>
+    <string name="update_available_body">Sebuah versi baru ReGlow siap. Buka ReGlow untuk mengunduhnya.</string>
     <string name="update_download">Unduh</string>
     <string name="update_later">Nanti</string>
     <string name="update_latest">Anda sudah memakai versi terbaru</string>
@@ -854,9 +857,11 @@
     <string name="report_button">Salin dan laporkan</string>
     <string name="report_title">Salin dan laporkan</string>
     <string name="report_copied">Detail telah disalin. Tempelkan ke laporan Anda.</string>
-    <string name="report_github">Masalah GitHub</string>
+    <string name="report_github">Laporkan masalah</string>
     <string name="report_discord">Discord</string>
     <string name="report_form">Formulir laporan bug</string>
+    <string name="report_suggest_feature">Sarankan fitur</string>
+    <string name="report_submission">Tambahkan kirimanmu</string>
     <string name="report_open_failed">Proyek tidak dapat dibuka.</string>
     <string name="safety_open_failed_with_history">File proyek hilang atau rusak, jadi tidak ada yang diubah. Anda dapat mengembalikan versi sebelumnya dari Riwayat versi.</string>
     <string name="newproject_bg_black">Hitam</string>

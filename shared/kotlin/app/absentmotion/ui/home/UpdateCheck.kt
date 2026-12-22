@@ -80,6 +80,8 @@ internal object Updates {
     private var quiet = false
     private val scope = MainScope()
 
+    internal var onAvailable: ((Context, Release) -> Unit)? = null
+
     fun installed(context: Context): String = installedOverride ?: versionName(context)
 
     fun atStart(context: Context, settings: AppSettings) {
@@ -98,28 +100,53 @@ internal object Updates {
         if (manual && checking) return
         if (manual) checking = true
         val current = installed(context)
-        val from = source
         val app = context.applicationContext
         scope.launch {
-            val (release, inApp) = withContext(Dispatchers.IO) {
-                val release = try {
-                    fetchLatest(from, quiet = !manual, cache = java.io.File(app.cacheDir, "http"))
+            var release: Release? = null
+            var inApp = false
+            var used: UpdateSource = GitHubSource
+            withContext(Dispatchers.IO) {
+                val cache = java.io.File(app.cacheDir, "http")
+                val manifest = fetchManifest(cache, quiet)
+                used = if (manifest != null) ManifestSource else GitHubSource
+                source = used
+                release = manifest ?: try {
+                    fetchLatest(used, quiet = !manual, cache = cache)
                 } catch (e: Exception) {
                     Log.i("AMUpdate", "update check failed: $e")
                     null
                 }
-                release to (release?.apk == null || Updater.inApp(app, from))
+                inApp = release?.apk == null || Updater.inApp(app, used)
             }
             release?.let { settings.rememberNewest(it.version, it.link) }
             val result = offerFor(answerFor(release, current), inApp)
             if (manual) checking = false
             if (manual || (result is UpdateAnswer.Available && !quiet)) answer = result
+            if (!manual && result is UpdateAnswer.Available && !quiet) onAvailable?.invoke(app, result.release)
         }
     }
 
     private fun fetchLatest(from: UpdateSource, quiet: Boolean, cache: java.io.File): Release? =
         HttpCache(cache).get(TrustedHttp(from, TIMEOUT_MS, TIMEOUT_MS, quiet), from.releases, MAX_BYTES, mapOf("Accept" to "application/vnd.github+json"))
             ?.let { parseReleases(it.decodeToString(), source = from) }
+
+    private fun fetchManifest(cache: java.io.File, quiet: Boolean): Release? {
+        for (url in listOf(UPDATES_URL, UPDATES_URL + "/update", UPDATES_URL + "/manifest.json")) {
+            val body = try {
+                HttpCache(cache).get(TrustedHttp(ManifestSource, TIMEOUT_MS, TIMEOUT_MS, quiet), url, MAX_BYTES, mapOf("Accept" to "application/json"))
+            } catch (e: Exception) {
+                Log.i("AMUpdate", "manifest $url failed: $e")
+                null
+            } ?: continue
+            val parsed = try {
+                parseManifest(body.decodeToString(), ManifestSource)
+            } catch (e: Exception) {
+                null
+            } ?: continue
+            return parsed
+        }
+        return null
+    }
 
     private const val TIMEOUT_MS = 5_000
     private const val MAX_BYTES = 4 shl 20
@@ -145,6 +172,18 @@ internal fun parseReleases(json: String, flavour: String = app.absentmotion.Buil
         .mapNotNull { releaseOf(it, flavour, source, abi) }
         .maxWithOrNull(compareBy<Release> { Version.parse(it.version) })
 }
+
+internal fun parseManifest(json: String, source: UpdateSource = ManifestSource): Release? = runCatching {
+    val root = JSONObject(json)
+    val version = root.optString("version").ifEmpty { root.optString("tag") }.removePrefix("v").removePrefix("V").trim()
+    val url = root.optString("url").ifEmpty { root.optString("apk") }.trim()
+    if (Version.parse(version) == null || !url.startsWith("https://")) return null
+    val sha = parseSha256(root.optString("sha256").ifEmpty { root.optString("digest") })
+    val size = root.optLong("size", -1L).takeIf { it > 0 } ?: -1L
+    val link = root.optString("page").ifEmpty { UPDATES_URL }
+    if (source is ManifestSource) source.apk = url
+    Release(version, link, ApkAsset(url.substringAfterLast('/'), url, size, sha, null, null))
+}.getOrNull()
 
 private fun releaseOf(release: JSONObject, flavour: String, source: UpdateSource, abi: String?): Release? {
     val tag = release.optString("tag_name").trim()

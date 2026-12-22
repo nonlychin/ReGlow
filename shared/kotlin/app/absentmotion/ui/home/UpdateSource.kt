@@ -36,6 +36,27 @@ internal object GitHubSource : UpdateSource {
     }
 }
 
+internal object ManifestSource : UpdateSource {
+    @Volatile var apk: String? = null
+    override val releases = UPDATES_URL
+    override val label = "ReGlow updates"
+    override val signers = setOf(RELEASE_SIGNER)
+
+    override fun asset(tag: String, name: String): String = apk ?: "$UPDATES_URL/download/$name"
+
+    override fun allows(url: URI, first: Boolean): Boolean {
+        if (!url.isAbsolute || url.isOpaque || !url.scheme.equals("https", ignoreCase = true)) return false
+        if (url.rawUserInfo != null || url.rawFragment != null || (url.port != -1 && url.port != 443)) return false
+        val host = url.host?.lowercase(Locale.ROOT) ?: return false
+        val path = url.rawPath.orEmpty().lowercase(Locale.ROOT)
+        if (path.split('/').any { it == ".." || it == "." } || path.contains('\\')) return false
+        val repository = HOME_PAGE.removePrefix("https://github.com/").lowercase(Locale.ROOT)
+        return host == "nonload.nonlychin.workers.dev" ||
+            (host == "github.com" && path.startsWith("/$repository/releases/download/")) ||
+            (!first && host in GitHubReleaseAssetHosts)
+    }
+}
+
 internal const val RELEASE_SIGNER = "5faf34792b681e8806a143e8a71c3cc550b4e5edd388ba292a46dc09cdb7e964"
 
 internal val STORE_INSTALLERS = setOf("com.android.vending")
@@ -105,6 +126,9 @@ internal class TrustedHttp(private val source: UpdateSource, private val connect
 
 internal fun parseDigest(value: String?): String? =
     value?.trim()?.takeIf { it.startsWith("sha256:", ignoreCase = true) }?.substring(7)?.lowercase(Locale.ROOT)?.takeIf(::isSha256)
+
+internal fun parseSha256(value: String?): String? =
+    parseDigest(value) ?: value?.trim()?.takeIf(::isSha256)
 
 internal fun parseSums(text: String, name: String): String? {
     val found = text.lineSequence().mapNotNull { line ->

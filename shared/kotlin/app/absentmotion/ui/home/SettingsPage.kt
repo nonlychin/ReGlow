@@ -258,6 +258,7 @@ private fun Main(
 @Composable
 private fun AppCard(settings: AppSettings, onWhatsNew: () -> Unit) {
     val context = LocalContext.current
+    val links = LocalUriHandler.current
     val version = app.absentmotion.platform.appVersion().trim()
     val notes = remember { WhatsNewNotes.currentName(context) != null }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Am.Card).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -272,6 +273,10 @@ private fun AppCard(settings: AppSettings, onWhatsNew: () -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             CardButton(stringResource(R.string.update_check_now), Modifier.weight(1f), primary = true, busy = Updates.checking) { Updates.check(context, settings, manual = true) }
             if (notes) CardButton(stringResource(R.string.settings_whats_new), Modifier.weight(1f), primary = false, onClick = onWhatsNew)
+        }
+        Row(Modifier.fillMaxWidth().clickable { runCatching { links.openUri(UPDATES_URL) } }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.update_page), Modifier.weight(1f), color = Am.HomeMid, fontSize = 13.sp)
+            Icon(icon("chev"), null, Modifier.size(16.dp), tint = Am.HomeMid)
         }
     }
 }
@@ -330,6 +335,7 @@ private fun SupportCard(onCrashLogs: () -> Unit, onAbout: () -> Unit) {
     val rows = listOf(
         Triple("flag", R.string.settings_report_issue, Color(0xFFE5484D)) to { runCatching { links.openUri(found.form) }; Unit },
         Triple("bulb", R.string.settings_suggest_feature, Color(0xFFE0A100)) to { runCatching { links.openUri(found.feature) }; Unit },
+        Triple("send", R.string.settings_submission, Color(0xFF2F6BFF)) to { runCatching { links.openUri(found.submission) }; Unit },
         Triple("chat", R.string.join_discord, Color(0xFF5865F2)) to { runCatching { links.openUri(found.discord) }; Unit },
         Triple("alert", R.string.crash_logs, Color(0xFF8A8F98)) to onCrashLogs,
     )

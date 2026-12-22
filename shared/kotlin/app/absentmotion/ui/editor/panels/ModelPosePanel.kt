@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -48,6 +49,7 @@ import app.absentmotion.model.posed
 import app.absentmotion.model.withoutPose
 import app.absentmotion.ui.adaptive.deskLayout
 import app.absentmotion.ui.editor.PanelIcons
+import app.absentmotion.ui.editor.RecordingKeyframeButton
 import app.absentmotion.ui.editor.deskVerticalScroll
 import app.absentmotion.ui.home.AccentPill
 import app.absentmotion.ui.theme.Am
@@ -118,6 +120,19 @@ internal fun PosePanel(state: EditorState, layer: Layer, modifier: Modifier = Mo
         }
         if (keyRef != null) AccentPill(stringResource(R.string.bone_dynamics), Modifier.fillMaxWidth().height(36.dp).padding(top = 4.dp),
             primary = layer.liveBoneDynamicsSettings() != null) { dynamics = true }
+        val boneRefs = bone?.let { b -> (0..2).map { a -> PropRef.shape(boneProperty(b.node, a)) } } ?: emptyList()
+        val keyed = boneRefs.any { layer.onKeyframe(it) }
+        if (bone != null) {
+            val value = layer.propText(boneProperty(bone.node, axis)) ?: "0"
+            RecordingKeyframeButton(state, Modifier.fillMaxWidth().height(40.dp).padding(top = 2.dp), boneRefs.isNotEmpty(),
+                { state.edit { scene -> scene.update(layer.id) { l -> (0..2).fold(l) { acc, a -> acc.withKeyframeToggled(PropRef.shape(boneProperty(bone.node, a)), value) } } } }) {
+                val description = stringResource(if (keyed) R.string.a11y_remove_keyframe else R.string.a11y_add_keyframe)
+                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(if (keyed) PanelIcons.KeyframeRemove else PanelIcons.Keyframe, description, Modifier.size(20.dp), tint = Am.OnDark)
+                    Text(description, color = Am.OnDark, fontSize = 13.sp, Modifier.padding(start = 8.dp))
+                }
+            }
+        }
         AccentPill(stringResource(R.string.model_reset_pose), Modifier.fillMaxWidth().height(40.dp).padding(top = 4.dp), enabled = layer.posed, primary = false) {
             state.editSelected { it.withoutPose() }
         }

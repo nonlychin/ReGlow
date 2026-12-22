@@ -115,6 +115,7 @@ import androidx.compose.ui.unit.dp
 import app.absentmotion.ui.home.UnsupportedPhone
 import app.absentmotion.ui.home.UpdateAskDialog
 import app.absentmotion.ui.home.UpdateDialog
+import app.absentmotion.ui.home.UpdateNotifier
 import app.absentmotion.ui.home.UpdateService
 import app.absentmotion.ui.home.Updater
 import app.absentmotion.ui.home.Updates
@@ -234,6 +235,7 @@ class MainActivity : ComponentActivity() {
         store = ProjectStore(this)
         app.absentmotion.ui.theme.Themes.device = app.absentmotion.ui.theme.Themes.deviceFor(false, resources.configuration.smallestScreenWidthDp)
         settings = AppSettings(this)
+        Updates.onAvailable = { context, release -> UpdateNotifier.available(context, release) }
         followScreenSize(resources.configuration)
         if (BuildConfig.DEBUG) app.absentmotion.platform.DeskDetect.forced = intent.getBooleanExtra("desklayout", false)
         app.absentmotion.platform.DeskDetect.refresh(this)

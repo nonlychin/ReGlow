@@ -55,7 +55,12 @@ import java.net.HttpURLConnection
 import java.net.URI
 import java.util.Locale
 
-internal data class ReportLinks(val issues: String, val discord: String, val form: String, val feature: String = BuiltInFeature) {
+internal const val REPORT_URL = "https://report.nonlychin.workers.dev"
+internal const val REQUEST_URL = "https://req.nonlychin.workers.dev"
+internal const val CONTRIBUTION_URL = "https://cons.nonlychin.workers.dev"
+internal const val UPDATES_URL = "https://nonload.nonlychin.workers.dev"
+
+internal data class ReportLinks(val issues: String, val discord: String, val form: String, val feature: String = BuiltInFeature, val submission: String = CONTRIBUTION_URL) {
     fun named(name: String): String? = when (name) {
         "github-issues" -> issues
         "discord" -> discord
@@ -65,7 +70,7 @@ internal data class ReportLinks(val issues: String, val discord: String, val for
     }
 
     companion object {
-        val BuiltIn = ReportLinks("$HOME_PAGE/issues", "https://discord.gg/TpZsq9WTr", "https://github.com/cezii-pixel/ReGlow/issues", BuiltInFeature)
+        val BuiltIn = ReportLinks("$HOME_PAGE/issues", "https://discord.gg/TpZsq9WTr", REPORT_URL, REQUEST_URL, CONTRIBUTION_URL)
         private const val PREFS = "report_links"
         @Volatile private var fetched: ReportLinks? = null
 
@@ -74,8 +79,6 @@ internal data class ReportLinks(val issues: String, val discord: String, val for
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             return BuiltIn.copy(
                 discord = prefs.getString("discord", null)?.takeIf(::isDiscordLink) ?: BuiltIn.discord,
-                form = prefs.getString("form", null)?.takeIf(::isFormLink) ?: BuiltIn.form,
-                feature = prefs.getString("feature", null)?.takeIf(::isFormLink) ?: BuiltIn.feature,
             )
         }
 
@@ -142,9 +145,7 @@ internal fun isFormLink(text: String) = FormLink.matches(text)
 
 internal fun parseReportLinks(readme: String, fallback: ReportLinks = ReportLinks.BuiltIn): ReportLinks {
     val discord = DiscordLink.find(readme)?.value
-    val form = readme.lineSequence().filter { BugLine.containsMatchIn(it) && !it.contains("feature", ignoreCase = true) }.firstNotNullOfOrNull { FormLink.find(it)?.value }
-    val feature = readme.lineSequence().filter { FeatureLine.containsMatchIn(it) && !BugLine.containsMatchIn(it) }.firstNotNullOfOrNull { FormLink.find(it)?.value }
-    return fallback.copy(discord = discord ?: fallback.discord, form = form ?: fallback.form, feature = feature ?: fallback.feature)
+    return fallback.copy(discord = discord ?: fallback.discord)
 }
 
 private val MailAddress = Regex("""[\w.+-]+@[\w-]+(?:\.[\w-]+)+""")
@@ -174,9 +175,10 @@ internal fun ReportDialog(summary: String, live: Boolean = true, onDismiss: () -
                             Text(stringResource(R.string.report_copied), color = Am.Navy, fontSize = 14.sp, lineHeight = 19.sp)
                         }
                         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ReportLinkButton(stringResource(R.string.report_github)) { runCatching { opener.openUri(found.issues) } }
+                            ReportLinkButton(stringResource(R.string.report_github)) { runCatching { opener.openUri(found.form) } }
+                            ReportLinkButton(stringResource(R.string.report_suggest_feature)) { runCatching { opener.openUri(found.feature) } }
+                            ReportLinkButton(stringResource(R.string.report_submission)) { runCatching { opener.openUri(found.submission) } }
                             ReportLinkButton(stringResource(R.string.report_discord)) { runCatching { opener.openUri(found.discord) } }
-                            ReportLinkButton(stringResource(R.string.report_form)) { runCatching { opener.openUri(found.form) } }
                         }
                     }
                     DialogPill(stringResource(R.string.action_close), Modifier.align(Alignment.End), onClick = onDismiss)
@@ -191,9 +193,10 @@ internal fun ReportDialog(summary: String, live: Boolean = true, onDismiss: () -
         text = {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.report_copied), color = Am.Navy, fontSize = 14.sp, lineHeight = 19.sp)
-                ReportLinkButton(stringResource(R.string.report_github)) { runCatching { opener.openUri(found.issues) } }
+                ReportLinkButton(stringResource(R.string.report_github)) { runCatching { opener.openUri(found.form) } }
+                ReportLinkButton(stringResource(R.string.report_suggest_feature)) { runCatching { opener.openUri(found.feature) } }
+                ReportLinkButton(stringResource(R.string.report_submission)) { runCatching { opener.openUri(found.submission) } }
                 ReportLinkButton(stringResource(R.string.report_discord)) { runCatching { opener.openUri(found.discord) } }
-                ReportLinkButton(stringResource(R.string.report_form)) { runCatching { opener.openUri(found.form) } }
             }
         },
         confirmButton = { DialogPill(stringResource(R.string.action_close), onClick = onDismiss) },

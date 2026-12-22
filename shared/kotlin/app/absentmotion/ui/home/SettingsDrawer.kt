@@ -185,6 +185,7 @@ internal fun QuickItem(id: String, settings: AppSettings, onAdvanced: () -> Unit
                 Pill(stringResource(R.string.settings_report_issue), PanelColor, Am.HomeInk, Modifier.weight(1f).fillMaxHeight(), pad = 8.dp) { runCatching { links.openUri(found.form) } }
                 Pill(stringResource(R.string.settings_suggest_feature), PanelColor, Am.HomeInk, Modifier.weight(1f).fillMaxHeight(), pad = 8.dp) { runCatching { links.openUri(found.feature) } }
             }
+            LinkRow(stringResource(R.string.settings_submission)) { runCatching { links.openUri(found.submission) } }
         }
         "discord" -> {
             val links = LocalUriHandler.current
