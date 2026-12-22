@@ -17,10 +17,6 @@ import com.google.android.filament.Texture
 import com.google.android.filament.View
 import com.google.android.filament.VertexBuffer
 import com.google.android.filament.Viewport
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 internal class FilamentEngine private constructor(
     private val context: Context,
@@ -106,7 +102,7 @@ internal class FilamentEngine private constructor(
                 .build(engine)
             readbackTexture = tex
             val rt = RenderTarget.Builder()
-                .texture(0, tex)
+                .texture(RenderTarget.AttachmentPoint.COLOR0, tex)
                 .build(engine)
             renderTarget = rt
             view!!.setRenderTarget(rt)
@@ -134,11 +130,7 @@ internal class FilamentEngine private constructor(
         synchronized(lock) { rendering = false }
     }
 
-    suspend fun readFrameRgba(): ByteArray? = withContext(Dispatchers.Default) {
-        synchronized(lock) {
-            readFrameRgbaLocked()
-        }
-    }
+    suspend fun readFrameRgba(): ByteArray? = readFrameRgbaLocked()
 
     @GuardedBy("lock")
     private fun readFrameRgbaLocked(): ByteArray? {
