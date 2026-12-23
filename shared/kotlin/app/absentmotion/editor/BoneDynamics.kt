@@ -16,10 +16,14 @@ internal data class BoneDynamicsSettings(
     val stiffness: Float = 80f,
     val damping: Float = 8f,
     val delayMs: Int = 80,
-    val hairStrands: Int = 8,      // jumlah strand rambut
-    val hairLength: Float = 1.0f,  // panjang rambut relatif
-    val hairSpring: Float = 15f,   // kecepatan spring rambut
-    val hairDamping: Float = 3f    // amortisasi rambut
+    val hairStrands: Int = 8,
+    val hairLength: Float = 1.0f,
+    val hairSpring: Float = 15f,
+    val hairDamping: Float = 3f,
+    val eyeStiffness: Float = 20f,
+    val eyeDamping: Float = 1f,
+    val eyeRange: Float = 1.0f,
+    val eyeTrack: Float = 0f
 )
 
 internal fun Layer.liveBoneDynamicsSettings(): BoneDynamicsSettings? {
@@ -31,7 +35,11 @@ internal fun Layer.liveBoneDynamicsSettings(): BoneDynamicsSettings? {
     val hairLength = (propText("model.dynamics.hairLength")?.trim()?.finiteFloat() ?: 1f).coerceIn(0.1f, 5f)
     val hairSpring = (propText("model.dynamics.hairSpring")?.trim()?.finiteFloat() ?: 15f).coerceIn(1f, 50f)
     val hairDamping = (propText("model.dynamics.hairDamping")?.trim()?.finiteFloat() ?: 3f).coerceIn(0.1f, 20f)
-    return BoneDynamicsSettings(stiffness, damping, delayMs, hairStrands, hairLength, hairSpring, hairDamping)
+    val eyeStiffness = (propText("model.dynamics.eyeStiffness")?.trim()?.finiteFloat() ?: 20f).coerceIn(5f, 100f)
+    val eyeDamping = (propText("model.dynamics.eyeDamping")?.trim()?.finiteFloat() ?: 1f).coerceIn(0.1f, 20f)
+    val eyeRange = (propText("model.dynamics.eyeRange")?.trim()?.finiteFloat() ?: 1.0f).coerceIn(0.1f, 10f)
+    val eyeTrack = (propText("model.dynamics.eyeTrack")?.trim()?.finiteFloat() ?: 0f).coerceIn(0f, 360f)
+    return BoneDynamicsSettings(stiffness, damping, delayMs, hairStrands, hairLength, hairSpring, hairDamping, eyeStiffness, eyeDamping, eyeRange, eyeTrack)
 }
 
 internal fun Layer.boneBakeRefs(node: Int, active: PropRef): List<PropRef> {
@@ -48,6 +56,10 @@ internal fun Layer.withLiveBoneDynamics(settings: BoneDynamicsSettings): Layer =
         .withProp("model.dynamics.hairLength", "float", settings.hairLength.coerceIn(0.1f, 5f).toString())
         .withProp("model.dynamics.hairSpring", "float", settings.hairSpring.coerceIn(1f, 50f).toString())
         .withProp("model.dynamics.hairDamping", "float", settings.hairDamping.coerceIn(0.1f, 20f).toString())
+        .withProp("model.dynamics.eyeStiffness", "float", settings.eyeStiffness.coerceIn(5f, 100f).toString())
+        .withProp("model.dynamics.eyeDamping", "float", settings.eyeDamping.coerceIn(0.1f, 20f).toString())
+        .withProp("model.dynamics.eyeRange", "float", settings.eyeRange.coerceIn(0.1f, 10f).toString())
+        .withProp("model.dynamics.eyeTrack", "float", settings.eyeTrack.coerceIn(0f, 360f).toString())
 
 internal fun Layer.withoutLiveBoneDynamics(): Layer = withProp("model.dynamics", "float", "0")
 

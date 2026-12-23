@@ -13,6 +13,13 @@ struct HairDynamics {
     float damping = 3;
 };
 
+struct EyeDynamics {
+    float stiffness = 20;
+    float damping = 1;
+    float range = 1.0f;
+    float track = 0.0f;
+};
+
 inline std::vector<int> HairChainDepths(const std::vector<int>& parents,
                                         const std::vector<std::uint8_t>& hair,
                                         const HairDynamics& dynamics) {
@@ -37,6 +44,28 @@ inline std::vector<int> HairChainDepths(const std::vector<int>& parents,
 inline float HairStiffness(int depth, const HairDynamics& dynamics) {
     const float flop = 1 + (depth > 1 ? (depth - 1) * dynamics.length : 0);
     const float stiffness = dynamics.spring / flop;
+    return stiffness < 1 ? 1 : stiffness;
+}
+
+inline std::vector<int> EyeChainDepths(const std::vector<int>& parents,
+                                        const std::vector<std::uint8_t>& eye) {
+    std::vector<int> depths(parents.size(), 0);
+    if (eye.size() != parents.size()) return depths;
+    for (std::size_t b = 0; b < parents.size(); b++) {
+        if (eye[b] == 0) continue;
+        const int parent = parents[b];
+        if (parent < 0) {
+            depths[b] = 1;
+        } else if (depths[parent] > 0) {
+            depths[b] = depths[parent] + 1;
+        }
+    }
+    return depths;
+}
+
+inline float EyeStiffness(int depth, const EyeDynamics& dynamics) {
+    const float flop = 1 + (depth > 1 ? (depth - 1) * dynamics.range : 0);
+    const float stiffness = dynamics.stiffness / flop;
     return stiffness < 1 ? 1 : stiffness;
 }
 

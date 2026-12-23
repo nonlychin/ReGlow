@@ -3461,6 +3461,9 @@
     <string name="ai_noise_fast">快速</string>
     <string name="ai_noise_quality">品質</string>
     <string name="community_filter_themes">主題</string>
+    <string name="community_filter_3d">3D</string>
+    <string name="community_filter_animation">動畫</string>
+    <string name="community_filter_vfx">VFX</string>
     <string name="export_transparent_background">透明背景</string>
     <string name="sprite_needs_picture">精靈適用於圖片圖層。</string>
     <string name="sprite_open_controller">開啟控制器</string>
@@ -3471,4 +3474,9 @@
     <string name="bone_hair_length">Panjang Rambut</string>
     <string name="bone_hair_spring">Spring Rambut</string>
     <string name="bone_hair_damping">Damping Rambut</string>
+    <string name="bone_eye_stiffness">Kekakuan Mata</string>
+    <string name="bone_eye_damping">Amortisasi Mata</string>
+    <string name="bone_eye_range">Lingkaran Mata</string>
+    <string name="bone_eye_track">Posisi Track Mata</string>
+
 </resources>

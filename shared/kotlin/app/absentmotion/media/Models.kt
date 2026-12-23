@@ -58,9 +58,11 @@ class MeshSkin(
     val joints: IntArray,
     val weights: FloatArray,
     val hairBones: BooleanArray = hairBoneFlags(bones),
+    val eyeBones: BooleanArray = eyeBoneFlags(bones),
 ) {
     fun ints(): IntArray = intArrayOf(bones.size, jointBones.size, joints.size / 4) +
         IntArray(bones.size) { if (it < hairBones.size && hairBones[it]) 1 else 0 } +
+        IntArray(bones.size) { if (it < eyeBones.size && eyeBones[it]) 1 else 0 } +
         IntArray(bones.size) { bones[it].parent } +
         IntArray(bones.size) { bones[it].node } + jointBones + joints
 
@@ -910,4 +912,14 @@ private fun clustered(mesh: Mesh, cells: Int): Mesh {
             IntArray(n * 4) { s.joints[firsts.data[it / 4] * 4 + it % 4] }, FloatArray(n * 4) { s.weights[firsts.data[it / 4] * 4 + it % 4] })
     }
     return Mesh(positions, normals, uvs, colors, triangles, slots.array(), mesh.textures, mesh.twoSided, parts.array(), mesh.materials, skin)
+}
+
+internal fun eyeBoneFlags(bones: List<ModelBone>): BooleanArray {
+    val flags = BooleanArray(bones.size)
+    for (i in bones.indices) {
+        val name = bones[i].name.lowercase()
+        val parent = bones[i].parent
+        flags[i] = name.contains("eye") || (parent >= 0 && parent < i && flags[parent] && (name.isEmpty() || genericBoneName.matches(name)))
+    }
+    return flags
 }

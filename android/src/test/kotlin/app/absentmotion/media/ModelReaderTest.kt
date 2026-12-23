@@ -470,6 +470,18 @@ class ModelReaderTest {
         assertEquals(3 + 3 * bones.size, ints.size)
     }
 
+    @Test fun eyeBoneFlagsAreDetectedFromTheirNames() {
+        val bones = listOf(
+            ModelBone(0, "Root", -1),
+            ModelBone(1, "Head", 0),
+            ModelBone(2, "Eye_L", 1),
+            ModelBone(3, "Bone.012", 2),
+            ModelBone(4, "Eye", 1),
+            ModelBone(5, "Hat", 1),
+        )
+        assertEquals(listOf(false, false, true, true, true, false), eyeBoneFlags(bones).toList())
+    }
+
     @Test fun modelLayersAreKeyedByTheirPose() {
         val scene = Scene.parse("""<scene title="m" width="100" height="100" fps="30" totalTime="999">
 <model id="1" startTime="0" endTime="999" src="file:///a.glb"/><model id="2" startTime="0" endTime="999" src="file:///a.glb" pose="skin"/></scene>""")

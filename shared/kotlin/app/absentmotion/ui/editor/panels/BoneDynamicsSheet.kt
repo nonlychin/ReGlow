@@ -56,6 +56,10 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
     val hairLengthValues = listOf(0.5f, 1.0f, 1.5f, 2.0f)
     val hairSpringValues = listOf(8f, 15f, 25f, 40f)
     val hairDampingValues = listOf(1f, 3f, 6f, 10f)
+    val eyeStiffnessValues = listOf(10f, 20f, 40f, 80f)
+    val eyeDampingValues = listOf(0.5f, 1f, 2f, 4f)
+    val eyeRangeValues = listOf(0.5f, 1.0f, 2.0f, 5.0f)
+    val eyeTrackValues = listOf(0f, 90f, 180f, 270f)
     val saved = layer.liveBoneDynamicsSettings()
     val bakeRefs = layer.boneBakeRefs(boneNode, ref)
     val canBake = bakeRefs.isNotEmpty()
@@ -66,6 +70,10 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
     var hairLength by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> hairLengthValues.indices.minBy { abs(hairLengthValues[it] - s.hairLength.toDouble()).toInt() } } ?: 1) }
     var hairSpring by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> hairSpringValues.indices.minBy { abs(hairSpringValues[it] - s.hairSpring) } } ?: 1) }
     var hairDamping by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> hairDampingValues.indices.minBy { abs(hairDampingValues[it] - s.hairDamping) } } ?: 1) }
+    var eyeStiffness by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> eyeStiffnessValues.indices.minBy { abs(eyeStiffnessValues[it] - s.eyeStiffness) } } ?: 1) }
+    var eyeDamping by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> eyeDampingValues.indices.minBy { abs(eyeDampingValues[it] - s.eyeDamping) } } ?: 1) }
+    var eyeRange by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> eyeRangeValues.indices.minBy { abs(eyeRangeValues[it] - s.eyeRange) } } ?: 1) }
+    var eyeTrack by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> eyeTrackValues.indices.minBy { abs(eyeTrackValues[it] - s.eyeTrack) } } ?: 0) }
     var live by remember(layer.id, ref, canBake) { mutableStateOf(saved != null || !canBake) }
     val title = stringResource(R.string.bone_dynamics)
     val stiffnessLabel = stringResource(R.string.bone_stiffness)
@@ -114,6 +122,22 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
                         for (index in hairDampingValues.indices) RampChip("${hairDampingValues[index]}", true, index == hairDamping) { hairDamping = index }
                     }
+                    Text(stringResource(R.string.bone_eye_stiffness), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
+                        for (index in eyeStiffnessValues.indices) RampChip("${eyeStiffnessValues[index].toInt()}", true, index == eyeStiffness) { eyeStiffness = index }
+                    }
+                    Text(stringResource(R.string.bone_eye_damping), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
+                        for (index in eyeDampingValues.indices) RampChip("${eyeDampingValues[index]}", true, index == eyeDamping) { eyeDamping = index }
+                    }
+                    Text(stringResource(R.string.bone_eye_range), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
+                        for (index in eyeRangeValues.indices) RampChip("${eyeRangeValues[index]}", true, index == eyeRange) { eyeRange = index }
+                    }
+                    Text(stringResource(R.string.bone_eye_track), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
+                        for (index in eyeTrackValues.indices) RampChip("${eyeTrackValues[index].toInt()}", true, index == eyeTrack) { eyeTrack = index }
+                    }
                     Row(Modifier.fillMaxWidth().padding(top = 10.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
                         RampChip(bakeLabel, canBake, !live) { live = false }
                         RampChip(liveLabel, true, live) { live = true }
@@ -129,6 +153,8 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
                                 stiffnessValues[stiffness], dampingValues[damping], delayValues[delay],
                                 hairStrandsValues[hairStrands], hairLengthValues[hairLength],
                                 hairSpringValues[hairSpring], hairDampingValues[hairDamping],
+                                eyeStiffnessValues[eyeStiffness], eyeDampingValues[eyeDamping],
+                                eyeRangeValues[eyeRange], eyeTrackValues[eyeTrack],
                             )
                             if (live) {
                                 state.edit { scene -> scene.update(layer.id) { current -> current.withLiveBoneDynamics(chosen) } }

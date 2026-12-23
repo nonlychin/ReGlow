@@ -256,7 +256,10 @@ private enum class CommunityCategory(val labelRes: Int, val kind: CommunityKind?
     Presets(R.string.community_filter_presets, CommunityKind.Preset),
     Effects(R.string.community_filter_effects, CommunityKind.Effect),
     Tools(R.string.community_filter_tools, CommunityKind.Tool),
-    Themes(R.string.community_filter_themes, CommunityKind.Theme)
+    Themes(R.string.community_filter_themes, CommunityKind.Theme),
+    D3D(R.string.community_filter_3d, CommunityKind.Bundle),
+    Animation(R.string.community_filter_animation, CommunityKind.Bundle),
+    VFX(R.string.community_filter_vfx, CommunityKind.Effect)
 }
 
 private class ActiveDownload(
@@ -440,7 +443,12 @@ fun CommunityTab(modifier: Modifier, engine: (() -> EngineThread)? = null, onThe
 
         else -> {
             val itemsByKind = remember(current.items) { current.items.groupBy { it.kind } }
-            fun itemsOf(category: CommunityCategory) = category.kind?.let { itemsByKind[it].orEmpty() } ?: current.items.filter { it.kind != CommunityKind.Brush }
+            fun itemsOf(category: CommunityCategory) = when (category) {
+                CommunityCategory.D3D -> current.items.filter { it.kind == CommunityKind.Bundle && it.tags.any { tag -> tag.equals("3d", true) || tag.contains("model", true) } }
+                CommunityCategory.Animation -> current.items.filter { it.kind == CommunityKind.Bundle && it.tags.any { tag -> tag.contains("anim", true) || tag.contains("animation", true) } }
+                CommunityCategory.VFX -> current.items.filter { it.kind == CommunityKind.Effect && it.tags.any { tag -> tag.contains("vfx", true) || tag.contains("visual", true) || tag.contains("fx", true) } }
+                else -> category.kind?.let { itemsByKind[it].orEmpty() } ?: current.items.filter { it.kind != CommunityKind.Brush }
+            }
             Column(modifier.fillMaxSize()) {
                 header(itemsOf(CommunityCategory.entries[pager.currentPage]), CommunityCategory.entries[pager.currentPage].kind != null)
                 HorizontalPager(
