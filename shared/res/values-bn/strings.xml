@@ -861,7 +861,7 @@
     <string name="report_button">কপি ও রিপোর্ট করুন</string>
     <string name="report_title">কপি ও রিপোর্ট করুন</string>
     <string name="report_copied">বিস্তারিত কপি হয়েছে। আপনার রিপোর্টে পেস্ট করুন।</string>
-    <string name="report_github">GitHub ইস্যু</string>
+    <string name="report_github">সমস্যা জানান</string>
     <string name="report_discord">Discord</string>
     <string name="report_form">বাগ রিপোর্ট ফর্ম</string>
     <string name="report_open_failed">একটি প্রজেক্ট খোলা যায়নি।</string>
@@ -3511,9 +3511,9 @@
     <string name="sprite_record">রেকর্ড</string>
     <string name="sprite_run">রান</string>
     <string name="sprite_sprint">স্প্রিন্ট</string>
-    <string name="report_submission">Submit your work</string>
-    <string name="report_suggest_feature">Suggest a feature</string>
-    <string name="settings_submission">Submit your work</string>
-    <string name="update_available_body">A new version of ReGlow is ready. Open ReGlow to download it.</string>
-    <string name="update_page">Update page</string>
+    <string name="settings_submission">আপনার কাজ জমা দিন</string>
+    <string name="update_page">আপডেট পৃষ্ঠা</string>
+    <string name="update_available_body">ReGlow-এর নতুন সংস্করণ প্রস্তুত। ডাউনলোড করতে ReGlow খুলুন।</string>
+    <string name="report_suggest_feature">ফিচারের পরামর্শ দিন</string>
+    <string name="report_submission">আপনার কাজ জমা দিন</string>
 </resources>

@@ -1960,22 +1960,10 @@
       "feature": "home.crash_logs",
       "reason": "Android keeps no ANR trace on some phones, so a watchdog saves where the screen was stuck for the next ANR entry; computers have no ANR reports"
     },
-    "app/absentmotion/filament/FilamentEngine.kt": {
-      "desktop": null,
-      "reason": "Filament 3D renderer experiment, Android-only, not connected to production pipeline"
-    },
-    "app/absentmotion/filament/FilamentExportBridge.kt": {
-      "desktop": null,
-      "reason": "Filament-to-export bridge experiment, Android-only, not connected to production pipeline"
-    },
-    "app/absentmotion/filament/FilamentPreviewScreen.kt": {
-      "desktop": null,
-      "reason": "Filament preview Compose screen experiment, Android-only, not connected to production pipeline"
-    },
     "app/absentmotion/ui/home/UpdateNotifier.kt": {
-      "desktop": "pc/src/standins/kotlin/app/absentmotion/ui/home/DeskUpdater.kt",
+      "desktop": null,
       "feature": "home.updates",
-      "reason": "Android notification channel for update alerts; desktop shows update in window"
+      "reason": "Posts update notifications through Android NotificationManager and the Android status bar; desktop update notices are handled by the desktop app UI."
     }
   }
 }

@@ -889,7 +889,7 @@
     <string name="report_button">نسخ وإبلاغ</string>
     <string name="report_title">نسخ وإبلاغ</string>
     <string name="report_copied">تم نسخ التفاصيل. الصقها في بلاغك.</string>
-    <string name="report_github">مشكلة على GitHub</string>
+    <string name="report_github">الإبلاغ عن مشكلة</string>
     <string name="report_discord">Discord</string>
     <string name="report_form">نموذج الإبلاغ عن خطأ</string>
     <string name="report_open_failed">تعذر فتح مشروع.</string>
@@ -3687,9 +3687,9 @@
     <string name="sprite_record">تسجيل</string>
     <string name="sprite_run">الجري</string>
     <string name="sprite_sprint">عدو سريع</string>
-    <string name="report_submission">Submit your work</string>
-    <string name="report_suggest_feature">Suggest a feature</string>
-    <string name="settings_submission">Submit your work</string>
-    <string name="update_available_body">A new version of ReGlow is ready. Open ReGlow to download it.</string>
-    <string name="update_page">Update page</string>
+    <string name="settings_submission">إرسال عملك</string>
+    <string name="update_page">صفحة التحديث</string>
+    <string name="update_available_body">يتوفر إصدار جديد من ReGlow. افتح ReGlow لتنزيله.</string>
+    <string name="report_suggest_feature">اقتراح ميزة</string>
+    <string name="report_submission">إرسال عملك</string>
 </resources>

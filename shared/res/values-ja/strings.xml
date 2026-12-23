@@ -854,7 +854,7 @@
     <string name="report_button">コピーして報告</string>
     <string name="report_title">コピーして報告</string>
     <string name="report_copied">詳細をコピーしました。報告に貼り付けてください。</string>
-    <string name="report_github">GitHubの課題</string>
+    <string name="report_github">問題を報告</string>
     <string name="report_discord">Discord</string>
     <string name="report_form">不具合報告フォーム</string>
     <string name="report_open_failed">プロジェクトを開けませんでした。</string>
@@ -3467,9 +3467,9 @@
     <string name="sprite_record">記録</string>
     <string name="sprite_run">走る</string>
     <string name="sprite_sprint">ダッシュ</string>
-    <string name="report_submission">Submit your work</string>
-    <string name="report_suggest_feature">Suggest a feature</string>
-    <string name="settings_submission">Submit your work</string>
-    <string name="update_available_body">A new version of ReGlow is ready. Open ReGlow to download it.</string>
-    <string name="update_page">Update page</string>
+    <string name="settings_submission">作品を送信</string>
+    <string name="update_page">アップデートページ</string>
+    <string name="update_available_body">ReGlowの新しいバージョンが利用できます。ダウンロードするにはReGlowを開いてください。</string>
+    <string name="report_suggest_feature">機能を提案</string>
+    <string name="report_submission">作品を送信</string>
 </resources>

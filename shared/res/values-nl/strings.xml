@@ -861,7 +861,7 @@
     <string name="report_button">Kopiëren en melden</string>
     <string name="report_title">Kopiëren en melden</string>
     <string name="report_copied">De details zijn gekopieerd. Plak ze in je melding.</string>
-    <string name="report_github">GitHub-issue</string>
+    <string name="report_github">Probleem melden</string>
     <string name="report_discord">Discord</string>
     <string name="report_form">Formulier voor bugmeldingen</string>
     <string name="report_open_failed">Een project kon niet worden geopend.</string>
@@ -3511,9 +3511,9 @@
     <string name="sprite_record">Opnemen</string>
     <string name="sprite_run">Rennen</string>
     <string name="sprite_sprint">Sprinten</string>
-    <string name="report_submission">Submit your work</string>
-    <string name="report_suggest_feature">Suggest a feature</string>
-    <string name="settings_submission">Submit your work</string>
-    <string name="update_available_body">A new version of ReGlow is ready. Open ReGlow to download it.</string>
-    <string name="update_page">Update page</string>
+    <string name="settings_submission">Je werk indienen</string>
+    <string name="update_page">Updatepagina</string>
+    <string name="update_available_body">Er staat een nieuwe versie van ReGlow klaar. Open ReGlow om deze te downloaden.</string>
+    <string name="report_suggest_feature">Functie voorstellen</string>
+    <string name="report_submission">Je werk indienen</string>
 </resources>
