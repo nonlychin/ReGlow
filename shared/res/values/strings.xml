@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="action_continue">Continue</string>
     <string name="action_skip">Skip</string>
@@ -172,7 +172,7 @@
     <string name="settings_demo_mode">Demo Mode</string>
     <string name="settings_ask_mobile_data">Ask before using mobile data</string>
     <string name="mobile_data_title">Use mobile data?</string>
-    <string name="mobile_data_body">You are not on Wi-Fi, so this download will use mobile data. You can turn this question off in Settings > Projects and media.</string>
+    <string name="mobile_data_body">You are not on Wi-Fi, so this download will use mobile data. You can turn this question off in Settings &gt; Projects and media.</string>
     <string name="mobile_data_use">Use mobile data</string>
     <string name="mobile_data_refused">Not downloaded: you chose not to use mobile data.</string>
     <string name="settings_open_xml">Show the import card in the project list</string>
@@ -2770,7 +2770,7 @@
     <string name="desk_export_no_encoder">This computer cannot encode %1$s at %2$s. Choose another codec or a smaller size.</string>
     <string name="desk_gpu_software">The graphics card could not be used, so ReGlow draws on the processor. Previews and exports are slower. Updating the graphics driver can help.</string>
     <string name="desk_use_gpu">Use the graphics card</string>
-    <string name="desk_engine_blocked">Windows couldn\'t load %1$s, so ReGlow can\'t start.\n\n%2$s\n\nSmart App Control and some antivirus programs block apps that aren\'t signed. To use ReGlow, allow its folder in your antivirus or turn off Smart App Control in Windows Security > App &amp; browser control.</string>
+    <string name="desk_engine_blocked">Windows couldn\'t load %1$s, so ReGlow can\'t start.\n\n%2$s\n\nSmart App Control and some antivirus programs block apps that aren\'t signed. To use ReGlow, allow its folder in your antivirus or turn off Smart App Control in Windows Security &gt; App &amp; browser control.</string>
     <string name="desk_export_hide">Keep working</string>
     <string name="desk_export_hide_note">The export keeps running in the background. If you close the window, ReGlow asks whether to keep exporting.</string>
     <string name="desk_export_progress">%1$s %2$d%%</string>
@@ -3199,6 +3199,8 @@
     <string name="tools_frame_grab">Frame Grab</string>
     <string name="tools_frame_grab_about">Copy or save the frame at the playhead in full quality</string>
     <string name="frame_grab_copied">Copied to the clipboard</string>
+    <string name="tools_filament">3D Viewer (Filament)</string>
+    <string name="tools_filament_about">Preview 3D models with PBR materials, lighting, and real-time rendering</string>
     <string name="frame_grab_copy_failed">Could not copy the frame</string>
     <string name="frame_grab_save_failed">Could not save the frame</string>
     <string name="frame_grab_failed">Could not make the frame</string>

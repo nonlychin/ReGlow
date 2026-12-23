@@ -154,7 +154,7 @@ private val installScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.
 private var installPercent by mutableStateOf<Int?>(null)
 private val downloader = videoDownloader()
 
-internal val DefaultToolOrder = listOfNotNull("compress", "trim", "extract", "gif", "merge", "downloader", "enhance", "split", "slowmo", "convert", "importer",
+internal val DefaultToolOrder = listOfNotNull("compress", "trim", "extract", "gif", "merge", "downloader", "enhance", "filament", "split", "slowmo", "convert", "importer",
     "send".takeIf { app.absentmotion.platform.PlatformFeatures.deviceSend })
 
 internal val DefaultProjectToolOrder = DefaultToolOrder.toMutableList().apply { add(indexOf("slowmo") + 1, "framegrab") }.toList()
@@ -189,6 +189,7 @@ internal fun toolInfo(id: String): ToolInfo = when (id) {
     "split" -> ToolInfo(HomeIcons.Split, R.string.split_layers_title, R.string.split_layers_about, 10)
     "slowmo" -> ToolInfo(HomeIcons.Slowmo, R.string.smooth_slowmo, R.string.smooth_slowmo_about, 11)
     "importer" -> ToolInfo(HomeIcons.ProjectImporter, R.string.tools_importer, R.string.tools_importer_about, 0)
+    "filament" -> ToolInfo(HomeIcons.Filament, R.string.tools_filament, R.string.tools_filament_about, 13)
     "framegrab" -> ToolInfo(HomeIcons.FrameGrab, R.string.tools_frame_grab, R.string.tools_frame_grab_about, 12)
     else -> ToolInfo(HomeIcons.Devices, R.string.tools_send, R.string.tools_send_about, 7)
 }
