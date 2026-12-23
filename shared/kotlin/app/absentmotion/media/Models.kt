@@ -35,6 +35,18 @@ class ModelMaterial(val index: Int, val name: String, val picture: String?, val 
 
 class ModelBone(val node: Int, val name: String, val parent: Int)
 
+private val genericBoneName = Regex("^(bones?|joints?|bip\\d*|def|nodes?)([._\\- ]?\\d+)?$")
+
+internal fun hairBoneFlags(bones: List<ModelBone>): BooleanArray {
+    val flags = BooleanArray(bones.size)
+    for (i in bones.indices) {
+        val name = bones[i].name.lowercase()
+        val parent = bones[i].parent
+        flags[i] = name.contains("hair") || (parent >= 0 && parent < i && flags[parent] && (name.isEmpty() || genericBoneName.matches(name)))
+    }
+    return flags
+}
+
 class MeshSkin(
     val bones: List<ModelBone>,
     val locals: FloatArray,
@@ -45,8 +57,11 @@ class MeshSkin(
     val bindNormals: FloatArray,
     val joints: IntArray,
     val weights: FloatArray,
+    val hairBones: BooleanArray = hairBoneFlags(bones),
 ) {
-    fun ints(): IntArray = intArrayOf(bones.size, jointBones.size, joints.size / 4) + IntArray(bones.size) { bones[it].parent } +
+    fun ints(): IntArray = intArrayOf(bones.size, jointBones.size, joints.size / 4) +
+        IntArray(bones.size) { if (it < hairBones.size && hairBones[it]) 1 else 0 } +
+        IntArray(bones.size) { bones[it].parent } +
         IntArray(bones.size) { bones[it].node } + jointBones + joints
 
     fun floats(): FloatArray = normalise + locals + inverseBinds + bind + bindNormals + weights

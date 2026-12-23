@@ -3511,4 +3511,8 @@
     <string name="sprite_record">रिकॉर्ड</string>
     <string name="sprite_run">दौड़ें</string>
     <string name="sprite_sprint">स्प्रिंट</string>
+    <string name="bone_hair_strands">Strands Rambut</string>
+    <string name="bone_hair_length">Panjang Rambut</string>
+    <string name="bone_hair_spring">Spring Rambut</string>
+    <string name="bone_hair_damping">Damping Rambut</string>
 </resources>

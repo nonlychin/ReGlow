@@ -13,6 +13,7 @@
 #include "include/core/SkShader.h"
 #include "include/core/SkVertices.h"
 #include "depth.h"
+#include "hair.h"
 #include "scene.h"
 
 namespace am {
@@ -117,13 +118,15 @@ bool SetModelParts(Model* model, std::vector<int> parts, std::vector<int> ints, 
     const int bones = ints[0], joints = ints[1];
     if (bones <= 0 || joints <= 0 || bones > 65536 || joints > 65536 || (size_t)ints[2] != count) return false;
     const size_t b = (size_t)bones, j = (size_t)joints;
-    if (ints.size() != 3 + 2 * b + j + 4 * count || floats.size() != 16 + 16 * b + 16 * j + 10 * count) return false;
+    if (ints.size() != 3 + 3 * b + j + 4 * count || floats.size() != 16 + 16 * b + 16 * j + 10 * count) return false;
     auto skin = std::make_shared<ModelSkin>();
     auto take = [](auto& from, size_t at, size_t n) { return std::vector<typename std::decay_t<decltype(from)>::value_type>(from.begin() + at, from.begin() + at + n); };
-    skin->parents = take(ints, 3, b);
-    skin->ids = take(ints, 3 + b, b);
-    skin->jointBones = take(ints, 3 + 2 * b, j);
-    skin->joints = take(ints, 3 + 2 * b + j, 4 * count);
+    skin->hair.assign(b, 0);
+    for (size_t i = 0; i < b; i++) skin->hair[i] = ints[3 + i] != 0 ? 1 : 0;
+    skin->parents = take(ints, 3 + b, b);
+    skin->ids = take(ints, 3 + 2 * b, b);
+    skin->jointBones = take(ints, 3 + 3 * b, j);
+    skin->joints = take(ints, 3 + 3 * b + j, 4 * count);
     for (size_t i = 0; i < b; i++) if (skin->parents[i] < -1 || skin->parents[i] >= (int)i) return false;
     for (int bone : skin->jointBones) if (bone < 0 || bone >= bones) return false;
     for (int joint : skin->joints) if (joint < -1 || joint >= joints) return false;
@@ -207,11 +210,11 @@ void NormalizeRotation(Matrix& m, const Matrix& target) {
 struct BoneSpring {
     Matrix value{}, velocity{};
 
-    SkM44 advance(const SkM44& targetWorld, const LiveBoneDynamics& settings) {
+    SkM44 advance(const SkM44& targetWorld, float stiffness, float damping) {
         Matrix target;
         targetWorld.getColMajor(target.data());
         for (int i : {0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14}) {
-            velocity[i] += (settings.stiffness * (target[i] - value[i]) - settings.damping * velocity[i]) * kSpringStep;
+            velocity[i] += (stiffness * (target[i] - value[i]) - damping * velocity[i]) * kSpringStep;
             value[i] += velocity[i] * kSpringStep;
         }
         if (value == target) return targetWorld;
@@ -237,7 +240,8 @@ struct SpringState {
     SkV3 origin{0, 0, 0};
     SkM44 invNorm;
     std::vector<BoneTrack> tracks;
-    std::vector<int> springIndex, historyIndex;
+    std::vector<int> springIndex, historyIndex, hairDepths;
+    std::vector<float> springStiffness, springDamping;
     std::vector<BoneSpring> springs;
     std::vector<SkV3> turns;
     std::vector<SkM44> worlds, history;
@@ -263,8 +267,12 @@ struct SpringState {
             }
         }
         delaySteps = l.liveBones->delayMs * kSpringStepsPerMs;
+        const HairDynamics hair{l.liveBones->hairStrands, l.liveBones->hairLength, l.liveBones->hairSpring, l.liveBones->hairDamping};
+        hairDepths = HairChainDepths(s->parents, s->hair, hair);
         springIndex.assign(count, -1);
         historyIndex.assign(count, -1);
+        springStiffness.assign(count, l.liveBones->stiffness);
+        springDamping.assign(count, l.liveBones->damping);
         for (size_t b = 0; b < count; b++) {
             const int parent = s->parents[b];
             const bool movingParent = parent >= 0 && (animated[parent] || layerMoves);
@@ -272,6 +280,10 @@ struct SpringState {
             if (!movingParent || keyed[b]) continue;
             springIndex[b] = (int)springs.size();
             springs.emplace_back();
+            if (hairDepths[b] > 0) {
+                springStiffness[b] = HairStiffness(hairDepths[b], hair);
+                springDamping[b] = hair.damping;
+            }
             if (delaySteps > 0 && historyIndex[parent] < 0) historyIndex[parent] = historyWidth++;
         }
         historyLength = (int)std::ceil(delaySteps) + 1;
@@ -314,7 +326,7 @@ struct SpringState {
             const int spring = springIndex[b];
             const SkM44 local = BoneLocal(s, b, turns[b]);
             if (tick > 0 && spring >= 0) {
-                worlds[b] = springs[spring].advance(delayedParent(parent) * local, *l.liveBones);
+                worlds[b] = springs[spring].advance(delayedParent(parent) * local, springStiffness[b], springDamping[b]);
             } else {
                 worlds[b] = parent >= 0 ? worlds[parent] * local : (layerMoves ? frame * local : local);
                 if (spring >= 0) {

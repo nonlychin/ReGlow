@@ -3467,4 +3467,8 @@
     <string name="sprite_record">Ghi</string>
     <string name="sprite_run">Chạy</string>
     <string name="sprite_sprint">Chạy nước rút</string>
+    <string name="bone_hair_strands">Strands Rambut</string>
+    <string name="bone_hair_length">Panjang Rambut</string>
+    <string name="bone_hair_spring">Spring Rambut</string>
+    <string name="bone_hair_damping">Damping Rambut</string>
 </resources>

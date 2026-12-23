@@ -3511,4 +3511,8 @@
     <string name="sprite_record">Aufnehmen</string>
     <string name="sprite_run">Rennen</string>
     <string name="sprite_sprint">Sprinten</string>
+    <string name="bone_hair_strands">Strands Rambut</string>
+    <string name="bone_hair_length">Panjang Rambut</string>
+    <string name="bone_hair_spring">Spring Rambut</string>
+    <string name="bone_hair_damping">Damping Rambut</string>
 </resources>

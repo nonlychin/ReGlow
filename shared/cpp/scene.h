@@ -163,6 +163,7 @@ struct MediaCrop {
 
 struct LiveBoneDynamics {
     float stiffness, damping, delayMs;
+    float hairStrands, hairLength, hairSpring, hairDamping;
 };
 
 struct SpriteFrame {
@@ -423,6 +424,7 @@ void DrawMedia(SkCanvas* canvas, const Layer& layer, const SkPath& path, float o
 struct ModelSkin {
     std::vector<int> parents, ids, jointBones, joints;
     std::vector<float> locals, inverseBinds, bind, bindNormals, weights;
+    std::vector<std::uint8_t> hair;
     SkM44 normalise;
 };
 struct Model {

@@ -16,6 +16,10 @@ internal data class BoneDynamicsSettings(
     val stiffness: Float = 80f,
     val damping: Float = 8f,
     val delayMs: Int = 80,
+    val hairStrands: Int = 8,      // jumlah strand rambut
+    val hairLength: Float = 1.0f,  // panjang rambut relatif
+    val hairSpring: Float = 15f,   // kecepatan spring rambut
+    val hairDamping: Float = 3f    // amortisasi rambut
 )
 
 internal fun Layer.liveBoneDynamicsSettings(): BoneDynamicsSettings? {
@@ -23,7 +27,11 @@ internal fun Layer.liveBoneDynamicsSettings(): BoneDynamicsSettings? {
     val stiffness = (propText("model.dynamics.stiffness")?.trim()?.finiteFloat() ?: 80f).coerceIn(5f, 300f)
     val damping = (propText("model.dynamics.damping")?.trim()?.finiteFloat() ?: 8f).coerceIn(1f, 40f)
     val delayMs = (propText("model.dynamics.delay")?.trim()?.finiteFloat() ?: 80f).roundToInt().coerceIn(0, 500)
-    return BoneDynamicsSettings(stiffness, damping, delayMs)
+    val hairStrands = (propText("model.dynamics.hairStrands")?.trim()?.finiteFloat() ?: 8f).roundToInt().coerceIn(0, 32)
+    val hairLength = (propText("model.dynamics.hairLength")?.trim()?.finiteFloat() ?: 1f).coerceIn(0.1f, 5f)
+    val hairSpring = (propText("model.dynamics.hairSpring")?.trim()?.finiteFloat() ?: 15f).coerceIn(1f, 50f)
+    val hairDamping = (propText("model.dynamics.hairDamping")?.trim()?.finiteFloat() ?: 3f).coerceIn(0.1f, 20f)
+    return BoneDynamicsSettings(stiffness, damping, delayMs, hairStrands, hairLength, hairSpring, hairDamping)
 }
 
 internal fun Layer.boneBakeRefs(node: Int, active: PropRef): List<PropRef> {
@@ -36,6 +44,10 @@ internal fun Layer.withLiveBoneDynamics(settings: BoneDynamicsSettings): Layer =
         .withProp("model.dynamics.stiffness", "float", settings.stiffness.coerceIn(5f, 300f).toString())
         .withProp("model.dynamics.damping", "float", settings.damping.coerceIn(1f, 40f).toString())
         .withProp("model.dynamics.delay", "float", settings.delayMs.coerceIn(0, 500).toString())
+        .withProp("model.dynamics.hairStrands", "float", settings.hairStrands.coerceIn(0, 32).toString())
+        .withProp("model.dynamics.hairLength", "float", settings.hairLength.coerceIn(0.1f, 5f).toString())
+        .withProp("model.dynamics.hairSpring", "float", settings.hairSpring.coerceIn(1f, 50f).toString())
+        .withProp("model.dynamics.hairDamping", "float", settings.hairDamping.coerceIn(0.1f, 20f).toString())
 
 internal fun Layer.withoutLiveBoneDynamics(): Layer = withProp("model.dynamics", "float", "0")
 

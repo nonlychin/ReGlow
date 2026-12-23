@@ -52,12 +52,20 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
     val stiffnessValues = listOf(40f, 80f, 120f, 160f)
     val dampingValues = listOf(4f, 8f, 12f, 20f)
     val delayValues = listOf(0, 50, 100, 200)
+    val hairStrandsValues = listOf(0, 4, 8, 12, 16)
+    val hairLengthValues = listOf(0.5f, 1.0f, 1.5f, 2.0f)
+    val hairSpringValues = listOf(8f, 15f, 25f, 40f)
+    val hairDampingValues = listOf(1f, 3f, 6f, 10f)
     val saved = layer.liveBoneDynamicsSettings()
     val bakeRefs = layer.boneBakeRefs(boneNode, ref)
     val canBake = bakeRefs.isNotEmpty()
     var stiffness by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> stiffnessValues.indices.minBy { abs(stiffnessValues[it] - s.stiffness) } } ?: 1) }
     var damping by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> dampingValues.indices.minBy { abs(dampingValues[it] - s.damping) } } ?: 1) }
     var delay by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> delayValues.indices.minBy { abs(delayValues[it] - s.delayMs) } } ?: 1) }
+    var hairStrands by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> hairStrandsValues.indices.minBy { abs(hairStrandsValues[it] - s.hairStrands) } } ?: 2) }
+    var hairLength by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> hairLengthValues.indices.minBy { abs(hairLengthValues[it] - s.hairLength.toDouble()).toInt() } } ?: 1) }
+    var hairSpring by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> hairSpringValues.indices.minBy { abs(hairSpringValues[it] - s.hairSpring) } } ?: 1) }
+    var hairDamping by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> hairDampingValues.indices.minBy { abs(hairDampingValues[it] - s.hairDamping) } } ?: 1) }
     var live by remember(layer.id, ref, canBake) { mutableStateOf(saved != null || !canBake) }
     val title = stringResource(R.string.bone_dynamics)
     val stiffnessLabel = stringResource(R.string.bone_stiffness)
@@ -90,6 +98,22 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
                         for (index in delayValues.indices) RampChip(if (delayValues[index] == 0) "0" else "${delayValues[index]} ms", true, index == delay) { delay = index }
                     }
+                    Text(stringResource(R.string.bone_hair_strands), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
+                        for (index in hairStrandsValues.indices) RampChip("${hairStrandsValues[index]}", true, index == hairStrands) { hairStrands = index }
+                    }
+                    Text(stringResource(R.string.bone_hair_length), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
+                        for (index in hairLengthValues.indices) RampChip("${hairLengthValues[index]}", true, index == hairLength) { hairLength = index }
+                    }
+                    Text(stringResource(R.string.bone_hair_spring), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
+                        for (index in hairSpringValues.indices) RampChip("${hairSpringValues[index]}", true, index == hairSpring) { hairSpring = index }
+                    }
+                    Text(stringResource(R.string.bone_hair_damping), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
+                        for (index in hairDampingValues.indices) RampChip("${hairDampingValues[index]}", true, index == hairDamping) { hairDamping = index }
+                    }
                     Row(Modifier.fillMaxWidth().padding(top = 10.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
                         RampChip(bakeLabel, canBake, !live) { live = false }
                         RampChip(liveLabel, true, live) { live = true }
@@ -101,7 +125,11 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
                     Row(Modifier.fillMaxWidth().padding(top = 16.dp), Arrangement.spacedBy(10.dp)) {
                         Action(cancelLabel, Modifier.weight(1f), onClick = onClose)
                         Action(applyLabel, Modifier.weight(1f), primary = true) {
-                            val chosen = BoneDynamicsSettings(stiffnessValues[stiffness], dampingValues[damping], delayValues[delay])
+                            val chosen = BoneDynamicsSettings(
+                                stiffnessValues[stiffness], dampingValues[damping], delayValues[delay],
+                                hairStrandsValues[hairStrands], hairLengthValues[hairLength],
+                                hairSpringValues[hairSpring], hairDampingValues[hairDamping],
+                            )
                             if (live) {
                                 state.edit { scene -> scene.update(layer.id) { current -> current.withLiveBoneDynamics(chosen) } }
                                 onClose()

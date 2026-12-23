@@ -3467,4 +3467,8 @@
     <string name="sprite_record">기록</string>
     <string name="sprite_run">달리기</string>
     <string name="sprite_sprint">스프린트</string>
+    <string name="bone_hair_strands">Strands Rambut</string>
+    <string name="bone_hair_length">Panjang Rambut</string>
+    <string name="bone_hair_spring">Spring Rambut</string>
+    <string name="bone_hair_damping">Damping Rambut</string>
 </resources>

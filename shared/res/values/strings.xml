@@ -3552,4 +3552,8 @@
     <string name="sprite_run">Run</string>
     <string name="sprite_sprint">Sprint</string>
     <string name="sprite_needs_picture">Sprites work on picture layers.</string>
+    <string name="bone_hair_strands">Strands Rambut</string>
+    <string name="bone_hair_length">Panjang Rambut</string>
+    <string name="bone_hair_spring">Spring Rambut</string>
+    <string name="bone_hair_damping">Damping Rambut</string>
 </resources>
