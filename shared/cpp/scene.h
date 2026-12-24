@@ -166,7 +166,7 @@ struct LiveBoneDynamics {
     float hairStrands, hairLength, hairSpring, hairDamping;
     float eyeStiffness, eyeDamping, eyeRange, eyeTrack;
     float fingerStiffness, fingerDamping, fingerSpread;
-    float facialStiffness, facialDamping, facialSpread;
+    float metallic, roughness, facialStiffness, facialDamping, facialSpread;
 };
 
 struct SpriteFrame {

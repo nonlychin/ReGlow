@@ -28,6 +28,8 @@ internal data class BoneDynamicsSettings(
     val fingerDamping: Float = 2f,
     val fingerSpread: Float = 0.5f,
     val facialStiffness: Float = 30f,
+    val metallic: Float = 0f,
+    val roughness: Float = 1f
     val facialDamping: Float = 1.5f,
     val facialSpread: Float = 0.8f
 )
@@ -51,7 +53,9 @@ internal fun Layer.liveBoneDynamicsSettings(): BoneDynamicsSettings? {
     val facialStiffness = (propText("model.dynamics.facialStiffness")?.trim()?.finiteFloat() ?: 30f).coerceIn(5f, 100f)
     val facialDamping = (propText("model.dynamics.facialDamping")?.trim()?.finiteFloat() ?: 1.5f).coerceIn(0.1f, 20f)
     val facialSpread = (propText("model.dynamics.facialSpread")?.trim()?.finiteFloat() ?: 0.8f).coerceIn(0f, 5f)
-    return BoneDynamicsSettings(stiffness, damping, delayMs, hairStrands, hairLength, hairSpring, hairDamping, eyeStiffness, eyeDamping, eyeRange, eyeTrack, fingerStiffness, fingerDamping, fingerSpread, facialStiffness, facialDamping, facialSpread)
+    val metallic = (propText("model.dynamics.metallic")?.trim()?.finiteFloat() ?: 0f).coerceIn(0f, 1f)
+    val roughness = (propText("model.dynamics.roughness")?.trim()?.finiteFloat() ?: 1f).coerceIn(0.05f, 1f)
+    return BoneDynamicsSettings(stiffness, damping, delayMs, hairStrands, hairLength, hairSpring, hairDamping, eyeStiffness, eyeDamping, eyeRange, eyeTrack, fingerStiffness, fingerDamping, fingerSpread, facialStiffness, facialDamping, facialSpread, metallic, roughness)
 }
 
 internal fun Layer.withLiveBoneDynamics(settings: BoneDynamicsSettings): Layer =
@@ -73,6 +77,8 @@ internal fun Layer.withLiveBoneDynamics(settings: BoneDynamicsSettings): Layer =
         .withProp("model.dynamics.facialStiffness", "float", settings.facialStiffness.coerceIn(5f, 100f).toString())
         .withProp("model.dynamics.facialDamping", "float", settings.facialDamping.coerceIn(0.1f, 20f).toString())
         .withProp("model.dynamics.facialSpread", "float", settings.facialSpread.coerceIn(0f, 5f).toString())
+        .withProp("model.dynamics.metallic", "float", settings.metallic.coerceIn(0f, 1f).toString())
+        .withProp("model.dynamics.roughness", "float", settings.roughness.coerceIn(0.05f, 1f).toString())
 
 internal fun Layer.withoutLiveBoneDynamics(): Layer = withProp("model.dynamics", "float", "0")
 

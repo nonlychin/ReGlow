@@ -571,6 +571,8 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
     const float angle = l.value("lightAngle", 0, t, 135) * kRadians;
     const SkV3 light = SkV3{std::cos(angle), -std::sin(angle), -1.2f}.normalize();
     const float ambient = l.value("ambient", 0, t, 0.35f), intensity = l.value("intensity", 0, t, 1);
+    const float metallic = l.liveBones ? l.liveBones->metallic : 0.0f;
+    const float roughness = l.liveBones ? l.liveBones->roughness : 1.0f;
 
     const Shape shape = Posed(m, l, t, timeMs);
     const float* vertexAt = shape.positions(m);
@@ -659,6 +661,7 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
         const float facing = length > 0 ? SkV3{n.x, n.y, n.z}.dot(light) / length * (back ? -1.0f : 1.0f) : 0.0f;
         const float k = std::clamp(ambient + intensity * std::max(facing, 0.0f), 0.0f, 4.0f);
         const uint32_t c = tint == 0xffffffff ? baseColor : Tinted(baseColor, tint);
+        const uint8_t cr = (c >> 16) & 0xff, cg = (c >> 8) & 0xff, cb = c & 0xff;
         SkV3 illumination{k, k, k};
         if (lights.count) {
             const SkV4 wn = worldTurn.map(norm.x, norm.y, norm.z, 0);
@@ -666,7 +669,15 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
             const float side = back ? -1.0f : 1.0f;
             illumination = Illuminate(lights, {wn.x * side, wn.y * side, wn.z * side}, {wp.x + p.location.x(), wp.y + p.location.y(), wp.z + p.z});
         }
-        auto lit = [&](int shift, float value) { return (U8CPU)std::min(255.0f, ((c >> shift) & 0xff) * std::clamp(value, 0.0f, 4.0f) + 0.5f); };
+        const float f0 = 0.04f + 0.96f * metallic;
+        const float specPow = 1.0f / (roughness * roughness + 0.001f);
+        const float specFactor = std::pow(std::max(facing, 0.0f), specPow);
+        auto lit = [&](int shift, float baseVal) {
+            float diffuse = std::clamp(baseVal, 0.0f, 4.0f);
+            float specular = std::clamp(f0 * intensity * specFactor, 0.0f, 4.0f);
+            float val = ((c >> shift) & 0xff) * (diffuse * (1.0f - metallic) + specular * metallic) + 0.5f;
+            return (U8CPU)std::min(255.0f, val);
+        };
         return SkColorSetARGB(c >> 24, lit(16, illumination.x), lit(8, illumination.y), lit(0, illumination.z));
     };
 

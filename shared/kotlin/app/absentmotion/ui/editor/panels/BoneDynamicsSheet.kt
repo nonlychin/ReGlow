@@ -66,6 +66,8 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
     val facialStiffnessValues = listOf(10f, 20f, 40f, 80f)
     val facialDampingValues = listOf(0.5f, 1f, 2f, 4f)
     val facialSpreadValues = listOf(0.5f, 1.0f, 2.0f, 5.0f)
+    val metallicValues = listOf(0f, 0.25f, 0.5f, 0.75f, 1f)
+    val roughnessValues = listOf(0.1f, 0.3f, 0.5f, 0.8f, 1f)
     val saved = layer.liveBoneDynamicsSettings()
     val bakeRefs = layer.boneBakeRefs(boneNode, ref)
     val canBake = bakeRefs.isNotEmpty()
@@ -86,6 +88,8 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
     var facialStiffness by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> facialStiffnessValues.indices.minBy { abs(facialStiffnessValues[it] - s.facialStiffness) } } ?: 1) }
     var facialDamping by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> facialDampingValues.indices.minBy { abs(facialDampingValues[it] - s.facialDamping) } } ?: 1) }
     var facialSpread by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> facialSpreadValues.indices.minBy { abs(facialSpreadValues[it] - s.facialSpread) } } ?: 0) }
+    var metallic by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> metallicValues.indices.minBy { abs(metallicValues[it] - s.metallic) } } ?: 0) }
+    var roughness by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> roughnessValues.indices.minBy { abs(roughnessValues[it] - s.roughness) } } ?: 4) }
     var live by remember(layer.id, ref, canBake) { mutableStateOf(saved != null || !canBake) }
     val title = stringResource(R.string.bone_dynamics)
     val stiffnessLabel = stringResource(R.string.bone_stiffness)
@@ -173,6 +177,14 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
                     Text(stringResource(R.string.bone_facial_spread), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
                         for (index in facialSpreadValues.indices) RampChip("${facialSpreadValues[index]}", true, index == facialSpread) { facialSpread = index }
+                    }
+                    Text(stringResource(R.string.bone_metallic), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
+                        for (index in metallicValues.indices) RampChip("${metallicValues[index]}", true, index == metallic) { metallic = index }
+                    }
+                    Text(stringResource(R.string.bone_roughness), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
+                        for (index in roughnessValues.indices) RampChip("${roughnessValues[index]}", true, index == roughness) { roughness = index }
                     }
                     Row(Modifier.fillMaxWidth().padding(top = 10.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
                         RampChip(bakeLabel, canBake, !live) { live = false }
