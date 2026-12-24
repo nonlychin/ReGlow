@@ -3492,4 +3492,9 @@
     <string name="bone_metallic">Metallic</string>
     <string name="bone_roughness">Roughness</string>
 
+    <string name="bone_group_hair">Hair</string>
+    <string name="bone_group_eye">Eyes</string>
+    <string name="bone_group_finger">Fingers</string>
+    <string name="bone_group_facial">Facial</string>
+    <string name="bone_group_material">Material</string>
 </resources>

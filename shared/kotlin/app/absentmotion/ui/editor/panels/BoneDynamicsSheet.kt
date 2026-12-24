@@ -48,6 +48,18 @@ import app.absentmotion.ui.theme.Am
 import kotlin.math.abs
 
 @Composable
+private fun SectionHeader(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.padding(top = 14.dp),
+        color = Am.Accent,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+    )
+}
+
+@Composable
 internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, boneNode: Int, boneName: String, onClose: () -> Unit) {
     val stiffnessValues = listOf(40f, 80f, 120f, 160f)
     val dampingValues = listOf(4f, 8f, 12f, 20f)
@@ -122,6 +134,7 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
                         for (index in delayValues.indices) RampChip(if (delayValues[index] == 0) "0" else "${delayValues[index]} ms", true, index == delay) { delay = index }
                     }
+                    SectionHeader(stringResource(R.string.bone_group_hair))
                     Text(stringResource(R.string.bone_hair_strands), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
                         for (index in hairStrandsValues.indices) RampChip("${hairStrandsValues[index]}", true, index == hairStrands) { hairStrands = index }
@@ -132,12 +145,13 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
                     }
                     Text(stringResource(R.string.bone_hair_spring), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
-                        for (index in hairSpringValues.indices) RampChip("${hairSpringValues[index]}", true, index == hairSpring) { hairSpring = index }
+                        for (index in hairSpringValues.indices) RampChip("${hairSpringValues[index].toInt()}", true, index == hairSpring) { hairSpring = index }
                     }
                     Text(stringResource(R.string.bone_hair_damping), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
-                        for (index in hairDampingValues.indices) RampChip("${hairDampingValues[index]}", true, index == hairDamping) { hairDamping = index }
+                        for (index in hairDampingValues.indices) RampChip("${hairDampingValues[index].toInt()}", true, index == hairDamping) { hairDamping = index }
                     }
+                    SectionHeader(stringResource(R.string.bone_group_eye))
                     Text(stringResource(R.string.bone_eye_stiffness), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
                         for (index in eyeStiffnessValues.indices) RampChip("${eyeStiffnessValues[index].toInt()}", true, index == eyeStiffness) { eyeStiffness = index }
@@ -154,6 +168,7 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
                         for (index in eyeTrackValues.indices) RampChip("${eyeTrackValues[index].toInt()}", true, index == eyeTrack) { eyeTrack = index }
                     }
+                    SectionHeader(stringResource(R.string.bone_group_finger))
                     Text(stringResource(R.string.bone_finger_stiffness), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
                         for (index in fingerStiffnessValues.indices) RampChip("${fingerStiffnessValues[index].toInt()}", true, index == fingerStiffness) { fingerStiffness = index }
@@ -166,6 +181,7 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
                         for (index in fingerSpreadValues.indices) RampChip("${fingerSpreadValues[index]}", true, index == fingerSpread) { fingerSpread = index }
                     }
+                    SectionHeader(stringResource(R.string.bone_group_facial))
                     Text(stringResource(R.string.bone_facial_stiffness), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
                         for (index in facialStiffnessValues.indices) RampChip("${facialStiffnessValues[index].toInt()}", true, index == facialStiffness) { facialStiffness = index }
@@ -178,6 +194,7 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
                         for (index in facialSpreadValues.indices) RampChip("${facialSpreadValues[index]}", true, index == facialSpread) { facialSpread = index }
                     }
+                    SectionHeader(stringResource(R.string.bone_group_material))
                     Text(stringResource(R.string.bone_metallic), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
                         for (index in metallicValues.indices) RampChip("${metallicValues[index]}", true, index == metallic) { metallic = index }
