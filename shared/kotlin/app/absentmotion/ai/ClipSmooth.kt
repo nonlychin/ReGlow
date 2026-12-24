@@ -403,6 +403,9 @@ internal object ClipSmooth {
                 "orientation" to "${if (upright) 0 else media.orientation}",
                 "duration" to "$outUs", "fps" to fpsText(plan.fps.toFloat()),
             )).also { success = true }
+        } catch (e: OutOfMemoryError) {
+            progress(1f, AppText.get(R.string.ai_unable_to_process))
+            throw e
         } finally {
             if (providedEngine == null) engine.close()
             if (!success) file.delete()
