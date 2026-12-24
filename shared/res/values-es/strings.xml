@@ -3572,5 +3572,7 @@
     <string name="bone_facial_stiffness">Rigidez de la cara</string>
     <string name="bone_facial_damping">Amortiguación de la cara</string>
     <string name="bone_facial_spread">Separación de la cara</string>
+    <string name="bone_metallic">Metallic</string>
+    <string name="bone_roughness">Roughness</string>
 
 </resources>

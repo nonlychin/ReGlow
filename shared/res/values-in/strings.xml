@@ -3489,5 +3489,7 @@
     <string name="bone_facial_stiffness">Kekakuan Muka</string>
     <string name="bone_facial_damping">Redaman Muka</string>
     <string name="bone_facial_spread">Rentang Muka</string>
+    <string name="bone_metallic">Metallic</string>
+    <string name="bone_roughness">Roughness</string>
 
 </resources>

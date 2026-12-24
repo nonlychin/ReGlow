@@ -3528,5 +3528,7 @@
     <string name="bone_facial_stiffness">Gesichtsstiffness</string>
     <string name="bone_facial_damping">Gesichtsdämpfung</string>
     <string name="bone_facial_spread">Gesichtsbreite</string>
+    <string name="bone_metallic">Metallic</string>
+    <string name="bone_roughness">Roughness</string>
 
 </resources>

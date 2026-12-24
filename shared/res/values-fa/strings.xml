@@ -3528,5 +3528,7 @@
     <string name="bone_facial_stiffness">سختی چهره</string>
     <string name="bone_facial_damping">میرایی چهره</string>
     <string name="bone_facial_spread">بازشدگی چهره</string>
+    <string name="bone_metallic">Metallic</string>
+    <string name="bone_roughness">Roughness</string>
 
 </resources>

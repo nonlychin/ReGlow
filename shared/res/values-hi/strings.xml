@@ -3528,5 +3528,7 @@
     <string name="bone_facial_stiffness">मुख की जकड़त</string>
     <string name="bone_facial_damping">मुख का डैम्पिंग</string>
     <string name="bone_facial_spread">मुख का फैलाव</string>
+    <string name="bone_metallic">Metallic</string>
+    <string name="bone_roughness">Roughness</string>
 
 </resources>

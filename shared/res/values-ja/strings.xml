@@ -3484,5 +3484,7 @@
     <string name="bone_facial_stiffness">顔の硬さ</string>
     <string name="bone_facial_damping">顔の減衰</string>
     <string name="bone_facial_spread">顔の開き</string>
+    <string name="bone_metallic">Metallic</string>
+    <string name="bone_roughness">Roughness</string>
 
 </resources>

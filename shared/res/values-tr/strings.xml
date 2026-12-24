@@ -3528,5 +3528,7 @@
     <string name="bone_facial_stiffness">Çene Sertliği</string>
     <string name="bone_facial_damping">Çene Sönümleme</string>
     <string name="bone_facial_spread">Çene Açıklığı</string>
+    <string name="bone_metallic">Metallic</string>
+    <string name="bone_roughness">Roughness</string>
 
 </resources>

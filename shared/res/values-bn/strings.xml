@@ -3528,5 +3528,7 @@
     <string name="bone_facial_stiffness">মুখের শক্ততা</string>
     <string name="bone_facial_damping">মুখের ড্যাম্পিং</string>
     <string name="bone_facial_spread">মুখের বিস্তার</string>
+    <string name="bone_metallic">Metallic</string>
+    <string name="bone_roughness">Roughness</string>
 
 </resources>
