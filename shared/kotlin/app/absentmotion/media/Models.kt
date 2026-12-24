@@ -36,6 +36,7 @@ class ModelMaterial(val index: Int, val name: String, val picture: String?, val 
 class ModelBone(val node: Int, val name: String, val parent: Int)
 
 private val genericBoneName = Regex("^(bones?|joints?|bip\\d*|def|nodes?)([._\\- ]?\\d+)?$")
+private val fingerBoneName = Regex("thumb|index|middle|pinky|little|finger|phalanx|phalange|distal|proximal|metacarp|[^a-z]ring[^a-z]|^ring[^a-z]|[^a-z]ring$")
 
 internal fun hairBoneFlags(bones: List<ModelBone>): BooleanArray {
     val flags = BooleanArray(bones.size)
@@ -59,10 +60,12 @@ class MeshSkin(
     val weights: FloatArray,
     val hairBones: BooleanArray = hairBoneFlags(bones),
     val eyeBones: BooleanArray = eyeBoneFlags(bones),
+    val fingerBones: BooleanArray = fingerBoneFlags(bones),
 ) {
     fun ints(): IntArray = intArrayOf(bones.size, jointBones.size, joints.size / 4) +
         IntArray(bones.size) { if (it < hairBones.size && hairBones[it]) 1 else 0 } +
         IntArray(bones.size) { if (it < eyeBones.size && eyeBones[it]) 1 else 0 } +
+        IntArray(bones.size) { if (it < fingerBones.size && fingerBones[it]) 1 else 0 } +
         IntArray(bones.size) { bones[it].parent } +
         IntArray(bones.size) { bones[it].node } + jointBones + joints
 
@@ -920,6 +923,16 @@ internal fun eyeBoneFlags(bones: List<ModelBone>): BooleanArray {
         val name = bones[i].name.lowercase()
         val parent = bones[i].parent
         flags[i] = name.contains("eye") || (parent >= 0 && parent < i && flags[parent] && (name.isEmpty() || genericBoneName.matches(name)))
+    }
+    return flags
+}
+
+internal fun fingerBoneFlags(bones: List<ModelBone>): BooleanArray {
+    val flags = BooleanArray(bones.size)
+    for (i in bones.indices) {
+        val name = bones[i].name.lowercase()
+        val parent = bones[i].parent
+        flags[i] = fingerBoneName.containsMatchIn(name) || (parent >= 0 && parent < i && flags[parent] && (name.isEmpty() || genericBoneName.matches(name)))
     }
     return flags
 }

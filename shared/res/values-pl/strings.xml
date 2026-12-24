@@ -3610,5 +3610,8 @@
     <string name="bone_eye_damping">Amortisasi Mata</string>
     <string name="bone_eye_range">Lingkaran Mata</string>
     <string name="bone_eye_track">Posisi Track Mata</string>
+    <string name="bone_finger_stiffness">Sztywność palców</string>
+    <string name="bone_finger_damping">Tłumienie palców</string>
+    <string name="bone_finger_spread">Rozstawienie palców</string>
 
 </resources>

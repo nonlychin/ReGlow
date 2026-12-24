@@ -23,7 +23,10 @@ internal data class BoneDynamicsSettings(
     val eyeStiffness: Float = 20f,
     val eyeDamping: Float = 1f,
     val eyeRange: Float = 1.0f,
-    val eyeTrack: Float = 0f
+    val eyeTrack: Float = 0f,
+    val fingerStiffness: Float = 25f,
+    val fingerDamping: Float = 2f,
+    val fingerSpread: Float = 0.5f
 )
 
 internal fun Layer.liveBoneDynamicsSettings(): BoneDynamicsSettings? {
@@ -39,12 +42,10 @@ internal fun Layer.liveBoneDynamicsSettings(): BoneDynamicsSettings? {
     val eyeDamping = (propText("model.dynamics.eyeDamping")?.trim()?.finiteFloat() ?: 1f).coerceIn(0.1f, 20f)
     val eyeRange = (propText("model.dynamics.eyeRange")?.trim()?.finiteFloat() ?: 1.0f).coerceIn(0.1f, 10f)
     val eyeTrack = (propText("model.dynamics.eyeTrack")?.trim()?.finiteFloat() ?: 0f).coerceIn(0f, 360f)
-    return BoneDynamicsSettings(stiffness, damping, delayMs, hairStrands, hairLength, hairSpring, hairDamping, eyeStiffness, eyeDamping, eyeRange, eyeTrack)
-}
-
-internal fun Layer.boneBakeRefs(node: Int, active: PropRef): List<PropRef> {
-    if (keyframes(active).size >= 2) return listOf(active)
-    return (0..2).map { PropRef.shape(boneProperty(node, it)) }.filter { keyframes(it).size >= 2 }
+    val fingerStiffness = (propText("model.dynamics.fingerStiffness")?.trim()?.finiteFloat() ?: 25f).coerceIn(5f, 100f)
+    val fingerDamping = (propText("model.dynamics.fingerDamping")?.trim()?.finiteFloat() ?: 2f).coerceIn(0.1f, 20f)
+    val fingerSpread = (propText("model.dynamics.fingerSpread")?.trim()?.finiteFloat() ?: 0.5f).coerceIn(0f, 5f)
+    return BoneDynamicsSettings(stiffness, damping, delayMs, hairStrands, hairLength, hairSpring, hairDamping, eyeStiffness, eyeDamping, eyeRange, eyeTrack, fingerStiffness, fingerDamping, fingerSpread)
 }
 
 internal fun Layer.withLiveBoneDynamics(settings: BoneDynamicsSettings): Layer =
@@ -60,6 +61,9 @@ internal fun Layer.withLiveBoneDynamics(settings: BoneDynamicsSettings): Layer =
         .withProp("model.dynamics.eyeDamping", "float", settings.eyeDamping.coerceIn(0.1f, 20f).toString())
         .withProp("model.dynamics.eyeRange", "float", settings.eyeRange.coerceIn(0.1f, 10f).toString())
         .withProp("model.dynamics.eyeTrack", "float", settings.eyeTrack.coerceIn(0f, 360f).toString())
+        .withProp("model.dynamics.fingerStiffness", "float", settings.fingerStiffness.coerceIn(5f, 100f).toString())
+        .withProp("model.dynamics.fingerDamping", "float", settings.fingerDamping.coerceIn(0.1f, 20f).toString())
+        .withProp("model.dynamics.fingerSpread", "float", settings.fingerSpread.coerceIn(0f, 5f).toString())
 
 internal fun Layer.withoutLiveBoneDynamics(): Layer = withProp("model.dynamics", "float", "0")
 
@@ -104,4 +108,9 @@ internal fun Layer.withBoneDynamics(ref: PropRef, settings: BoneDynamicsSettings
         output.add(Keyframe(t, formatFloats(floatArrayOf(next))))
     }
     return withElement(ref, element.withKeyframes(output))
+}
+
+internal fun Layer.boneBakeRefs(node: Int, active: PropRef): List<PropRef> {
+    if (keyframes(active).size >= 2) return listOf(active)
+    return (0..2).map { PropRef.shape(boneProperty(node, it)) }.filter { keyframes(it).size >= 2 }
 }

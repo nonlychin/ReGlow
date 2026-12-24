@@ -467,7 +467,7 @@ class ModelReaderTest {
         val ints = skin.ints()
         assertEquals(bones.size, ints[0])
         assertEquals(listOf(0, 0, 1, 1, 1, 0), (3 until 3 + bones.size).map { ints[it] })
-        assertEquals(3 + 3 * bones.size, ints.size)
+        assertEquals(3 + 5 * bones.size, ints.size)
     }
 
     @Test fun eyeBoneFlagsAreDetectedFromTheirNames() {
@@ -480,6 +480,21 @@ class ModelReaderTest {
             ModelBone(5, "Hat", 1),
         )
         assertEquals(listOf(false, false, true, true, true, false), eyeBoneFlags(bones).toList())
+    }
+
+    @Test fun fingerBonesAreDetectedFromTheirNames() {
+        val bones = listOf(
+            ModelBone(0, "Root", -1),
+            ModelBone(1, "Hand_L", 0),
+            ModelBone(2, "Thumb1_L", 1),
+            ModelBone(3, "Bone.012", 2),
+            ModelBone(4, "IndexFinger1_L", 1),
+            ModelBone(5, "Arm_L", 0),
+        )
+        assertEquals(listOf(false, false, true, true, true, false), fingerBoneFlags(bones).toList())
+        val skin = MeshSkin(bones, FloatArray(6 * 16), IntArray(0), FloatArray(0), FloatArray(16), FloatArray(0), FloatArray(0), IntArray(0), FloatArray(0))
+        val ints = skin.ints()
+        assertEquals(listOf(0, 0, 0, 0, 0, 0), (3 + 2 * bones.size until 3 + 3 * bones.size).map { ints[it] })
     }
 
     @Test fun modelLayersAreKeyedByTheirPose() {

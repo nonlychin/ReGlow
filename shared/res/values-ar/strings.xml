@@ -3698,5 +3698,8 @@
     <string name="bone_eye_damping">Amortisasi Mata</string>
     <string name="bone_eye_range">Lingkaran Mata</string>
     <string name="bone_eye_track">Posisi Track Mata</string>
+    <string name="bone_finger_stiffness">صلابة الأصابع</string>
+    <string name="bone_finger_damping">تخميد الأصابع</string>
+    <string name="bone_finger_spread">تباعد الأصابع</string>
 
 </resources>

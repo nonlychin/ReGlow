@@ -3522,5 +3522,8 @@
     <string name="bone_eye_damping">Amortisasi Mata</string>
     <string name="bone_eye_range">Lingkaran Mata</string>
     <string name="bone_eye_track">Posisi Track Mata</string>
+    <string name="bone_finger_stiffness">उंगलियों की जकड़त</string>
+    <string name="bone_finger_damping">उंगलियों का डैम्पिंग</string>
+    <string name="bone_finger_spread">उंगलियों का फैलाव</string>
 
 </resources>

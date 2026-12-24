@@ -118,17 +118,19 @@ bool SetModelParts(Model* model, std::vector<int> parts, std::vector<int> ints, 
     const int bones = ints[0], joints = ints[1];
     if (bones <= 0 || joints <= 0 || bones > 65536 || joints > 65536 || (size_t)ints[2] != count) return false;
     const size_t b = (size_t)bones, j = (size_t)joints;
-    if (ints.size() != 3 + 4 * b + j + 4 * count || floats.size() != 16 + 16 * b + 16 * j + 10 * count) return false;
+    if (ints.size() != 3 + 5 * b + j + 4 * count || floats.size() != 16 + 16 * b + 16 * j + 10 * count) return false;
     auto skin = std::make_shared<ModelSkin>();
     auto take = [](auto& from, size_t at, size_t n) { return std::vector<typename std::decay_t<decltype(from)>::value_type>(from.begin() + at, from.begin() + at + n); };
     skin->hair.assign(b, 0);
     for (size_t i = 0; i < b; i++) skin->hair[i] = ints[3 + i] != 0 ? 1 : 0;
     skin->eye.assign(b, 0);
     for (size_t i = 0; i < b; i++) skin->eye[i] = ints[3 + b + i] != 0 ? 1 : 0;
-    skin->parents = take(ints, 3 + 2 * b, b);
-    skin->ids = take(ints, 3 + 3 * b, b);
-    skin->jointBones = take(ints, 3 + 4 * b, j);
-    skin->joints = take(ints, 3 + 4 * b + j, 4 * count);
+    skin->finger.assign(b, 0);
+    for (size_t i = 0; i < b; i++) skin->finger[i] = ints[3 + 2 * b + i] != 0 ? 1 : 0;
+    skin->parents = take(ints, 3 + 3 * b, b);
+    skin->ids = take(ints, 3 + 4 * b, b);
+    skin->jointBones = take(ints, 3 + 5 * b, j);
+    skin->joints = take(ints, 3 + 5 * b + j, 4 * count);
     for (size_t i = 0; i < b; i++) if (skin->parents[i] < -1 || skin->parents[i] >= (int)i) return false;
     for (int bone : skin->jointBones) if (bone < 0 || bone >= bones) return false;
     for (int joint : skin->joints) if (joint < -1 || joint >= joints) return false;
@@ -242,7 +244,7 @@ struct SpringState {
     SkV3 origin{0, 0, 0};
     SkM44 invNorm;
     std::vector<BoneTrack> tracks;
-    std::vector<int> springIndex, historyIndex, hairDepths, eyeDepths;
+    std::vector<int> springIndex, historyIndex, hairDepths, eyeDepths, fingerDepths;
     std::vector<float> springStiffness, springDamping;
     std::vector<BoneSpring> springs;
     std::vector<SkV3> turns;
@@ -271,8 +273,10 @@ struct SpringState {
         delaySteps = l.liveBones->delayMs * kSpringStepsPerMs;
         const HairDynamics hair{l.liveBones->hairStrands, l.liveBones->hairLength, l.liveBones->hairSpring, l.liveBones->hairDamping};
         const EyeDynamics eye{l.liveBones->eyeStiffness, l.liveBones->eyeDamping, l.liveBones->eyeRange, l.liveBones->eyeTrack};
+        const FingerDynamics finger{l.liveBones->fingerStiffness, l.liveBones->fingerDamping, l.liveBones->fingerSpread};
         hairDepths = HairChainDepths(s->parents, s->hair, hair);
         eyeDepths = EyeChainDepths(s->parents, s->eye);
+        fingerDepths = FingerChainDepths(s->parents, s->finger);
         springIndex.assign(count, -1);
         historyIndex.assign(count, -1);
         springStiffness.assign(count, l.liveBones->stiffness);
@@ -291,6 +295,10 @@ struct SpringState {
             if (eyeDepths[b] > 0) {
                 springStiffness[b] = EyeStiffness(eyeDepths[b], eye);
                 springDamping[b] = eye.damping;
+            }
+            if (fingerDepths[b] > 0) {
+                springStiffness[b] = FingerStiffness(fingerDepths[b], finger);
+                springDamping[b] = finger.damping;
             }
             if (delaySteps > 0 && historyIndex[parent] < 0) historyIndex[parent] = historyWidth++;
         }
