@@ -3481,5 +3481,8 @@
     <string name="bone_finger_stiffness">손가락 강성</string>
     <string name="bone_finger_damping">손가락 감쇠</string>
     <string name="bone_finger_spread">손가락 벌어짐</string>
+    <string name="bone_facial_stiffness">얼굴 강성</string>
+    <string name="bone_facial_damping">얼굴 감쇠</string>
+    <string name="bone_facial_spread">얼굴 벌어짐</string>
 
 </resources>

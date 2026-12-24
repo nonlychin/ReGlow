@@ -3525,5 +3525,8 @@
     <string name="bone_finger_stiffness">Tigas ng Daliri</string>
     <string name="bone_finger_damping">Damping ng Daliri</string>
     <string name="bone_finger_spread">Pagkalat ng Daliri</string>
+    <string name="bone_facial_stiffness">Tigas ng Mukha</string>
+    <string name="bone_facial_damping">Damping ng Mukha</string>
+    <string name="bone_facial_spread">Pagkalat ng Mukha</string>
 
 </resources>

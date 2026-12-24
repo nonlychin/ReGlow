@@ -3569,5 +3569,8 @@
     <string name="bone_finger_stiffness">Rigidez dos dedos</string>
     <string name="bone_finger_damping">Amortecimento dos dedos</string>
     <string name="bone_finger_spread">Abertura dos dedos</string>
+    <string name="bone_facial_stiffness">Rigidez do rosto</string>
+    <string name="bone_facial_damping">Amortecimento do rosto</string>
+    <string name="bone_facial_spread">Abertura do rosto</string>
 
 </resources>

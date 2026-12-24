@@ -3563,4 +3563,7 @@
     <string name="bone_finger_stiffness">Finger Stiffness</string>
     <string name="bone_finger_damping">Finger Damping</string>
     <string name="bone_finger_spread">Finger Spread</string>
+    <string name="bone_facial_stiffness">Facial Stiffness</string>
+    <string name="bone_facial_damping">Facial Damping</string>
+    <string name="bone_facial_spread">Facial Spread</string>
 </resources>

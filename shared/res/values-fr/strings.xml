@@ -3569,5 +3569,8 @@
     <string name="bone_finger_stiffness">Rigidité des doigts</string>
     <string name="bone_finger_damping">Amortissement des doigts</string>
     <string name="bone_finger_spread">Écartement des doigts</string>
+    <string name="bone_facial_stiffness">Rigidité du visage</string>
+    <string name="bone_facial_damping">Amortissement du visage</string>
+    <string name="bone_facial_spread">Écartement du visage</string>
 
 </resources>

@@ -3613,5 +3613,8 @@
     <string name="bone_finger_stiffness">Жорсткість пальців</string>
     <string name="bone_finger_damping">Згасання пальців</string>
     <string name="bone_finger_spread">Розводка пальців</string>
+    <string name="bone_facial_stiffness">Жорсткість обличчя</string>
+    <string name="bone_facial_damping">Згасання обличчя</string>
+    <string name="bone_facial_spread">Розводка обличчя</string>
 
 </resources>

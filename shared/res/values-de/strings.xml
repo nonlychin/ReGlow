@@ -3525,5 +3525,8 @@
     <string name="bone_finger_stiffness">Fingersteifigkeit</string>
     <string name="bone_finger_damping">Fingerdämpfung</string>
     <string name="bone_finger_spread">Fingerspreizung</string>
+    <string name="bone_facial_stiffness">Gesichtsstiffness</string>
+    <string name="bone_facial_damping">Gesichtsdämpfung</string>
+    <string name="bone_facial_spread">Gesichtsbreite</string>
 
 </resources>

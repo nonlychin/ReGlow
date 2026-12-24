@@ -3613,5 +3613,8 @@
     <string name="bone_finger_stiffness">Жёсткость пальцев</string>
     <string name="bone_finger_damping">Затухание пальцев</string>
     <string name="bone_finger_spread">Разведение пальцев</string>
+    <string name="bone_facial_stiffness">Жёсткость лица</string>
+    <string name="bone_facial_damping">Затухание лица</string>
+    <string name="bone_facial_spread">Разведение лица</string>
 
 </resources>

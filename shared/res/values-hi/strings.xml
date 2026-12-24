@@ -3525,5 +3525,8 @@
     <string name="bone_finger_stiffness">उंगलियों की जकड़त</string>
     <string name="bone_finger_damping">उंगलियों का डैम्पिंग</string>
     <string name="bone_finger_spread">उंगलियों का फैलाव</string>
+    <string name="bone_facial_stiffness">मुख की जकड़त</string>
+    <string name="bone_facial_damping">मुख का डैम्पिंग</string>
+    <string name="bone_facial_spread">मुख का फैलाव</string>
 
 </resources>

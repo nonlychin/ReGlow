@@ -3525,5 +3525,8 @@
     <string name="bone_finger_stiffness">سختی انگشتان</string>
     <string name="bone_finger_damping">میرایی انگشتان</string>
     <string name="bone_finger_spread">بازشدگی انگشتان</string>
+    <string name="bone_facial_stiffness">سختی چهره</string>
+    <string name="bone_facial_damping">میرایی چهره</string>
+    <string name="bone_facial_spread">بازشدگی چهره</string>
 
 </resources>

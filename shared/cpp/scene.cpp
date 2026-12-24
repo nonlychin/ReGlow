@@ -756,6 +756,9 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
             setting("model.dynamics.fingerStiffness", 25.f, 5.f, 100.f),
             setting("model.dynamics.fingerDamping", 2.f, 0.1f, 20.f),
             setting("model.dynamics.fingerSpread", 0.5f, 0.f, 5.f),
+            setting("model.dynamics.facialStiffness", 30.f, 5.f, 100.f),
+            setting("model.dynamics.facialDamping", 1.5f, 0.1f, 20.f),
+            setting("model.dynamics.facialSpread", 0.5f, 0.f, 5.f),
         });
     }
     ParseSteps(&l);

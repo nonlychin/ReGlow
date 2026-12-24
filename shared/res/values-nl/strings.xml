@@ -3525,5 +3525,8 @@
     <string name="bone_finger_stiffness">Vingerstijfheid</string>
     <string name="bone_finger_damping">Vingerdemping</string>
     <string name="bone_finger_spread">Vingerspreiding</string>
+    <string name="bone_facial_stiffness">Vangerstijfheid</string>
+    <string name="bone_facial_damping">Vangerdemping</string>
+    <string name="bone_facial_spread">Vangerbreiding</string>
 
 </resources>

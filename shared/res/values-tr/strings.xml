@@ -3525,5 +3525,8 @@
     <string name="bone_finger_stiffness">Parmak Sertliği</string>
     <string name="bone_finger_damping">Parmak Sönümleme</string>
     <string name="bone_finger_spread">Parmak Açıklığı</string>
+    <string name="bone_facial_stiffness">Çene Sertliği</string>
+    <string name="bone_facial_damping">Çene Sönümleme</string>
+    <string name="bone_facial_spread">Çene Açıklığı</string>
 
 </resources>

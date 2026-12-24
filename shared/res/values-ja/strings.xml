@@ -3481,5 +3481,8 @@
     <string name="bone_finger_stiffness">指の硬さ</string>
     <string name="bone_finger_damping">指の減衰</string>
     <string name="bone_finger_spread">指の開き</string>
+    <string name="bone_facial_stiffness">顔の硬さ</string>
+    <string name="bone_facial_damping">顔の減衰</string>
+    <string name="bone_facial_spread">顔の開き</string>
 
 </resources>

@@ -3481,5 +3481,8 @@
     <string name="bone_finger_stiffness">手指剛度</string>
     <string name="bone_finger_damping">手指阻尼</string>
     <string name="bone_finger_spread">手指張開度</string>
+    <string name="bone_facial_stiffness">面部剛度</string>
+    <string name="bone_facial_damping">面部阻尼</string>
+    <string name="bone_facial_spread">面部張開度</string>
 
 </resources>

@@ -166,6 +166,7 @@ struct LiveBoneDynamics {
     float hairStrands, hairLength, hairSpring, hairDamping;
     float eyeStiffness, eyeDamping, eyeRange, eyeTrack;
     float fingerStiffness, fingerDamping, fingerSpread;
+    float facialStiffness, facialDamping, facialSpread;
 };
 
 struct SpriteFrame {
@@ -426,7 +427,7 @@ void DrawMedia(SkCanvas* canvas, const Layer& layer, const SkPath& path, float o
 struct ModelSkin {
     std::vector<int> parents, ids, jointBones, joints;
     std::vector<float> locals, inverseBinds, bind, bindNormals, weights;
-    std::vector<std::uint8_t> hair, eye, finger;
+    std::vector<std::uint8_t> hair, eye, finger, facial;
     SkM44 normalise;
 };
 struct Model {

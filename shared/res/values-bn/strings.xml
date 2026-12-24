@@ -3525,5 +3525,8 @@
     <string name="bone_finger_stiffness">আঙুলের শক্ততা</string>
     <string name="bone_finger_damping">আঙুলের ড্যাম্পিং</string>
     <string name="bone_finger_spread">আঙুলের বিস্তার</string>
+    <string name="bone_facial_stiffness">মুখের শক্ততা</string>
+    <string name="bone_facial_damping">মুখের ড্যাম্পিং</string>
+    <string name="bone_facial_spread">মুখের বিস্তার</string>
 
 </resources>

@@ -3486,5 +3486,8 @@
     <string name="bone_finger_stiffness">Kekakuan Jari</string>
     <string name="bone_finger_damping">Redaman Jari</string>
     <string name="bone_finger_spread">Rentang Jari</string>
+    <string name="bone_facial_stiffness">Kekakuan Muka</string>
+    <string name="bone_facial_damping">Redaman Muka</string>
+    <string name="bone_facial_spread">Rentang Muka</string>
 
 </resources>

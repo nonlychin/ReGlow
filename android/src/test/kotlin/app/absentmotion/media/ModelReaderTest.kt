@@ -497,6 +497,23 @@ class ModelReaderTest {
         assertEquals(listOf(0, 0, 0, 0, 0, 0), (3 + 2 * bones.size until 3 + 3 * bones.size).map { ints[it] })
     }
 
+    @Test fun facialBonesAreDetectedFromTheirNames() {
+        val bones = listOf(
+            ModelBone(0, "Root", -1),
+            ModelBone(1, "Head", 0),
+            ModelBone(2, "Eye_L", 1),
+            ModelBone(3, "Bone.012", 2),
+            ModelBone(4, "Eye", 1),
+            ModelBone(5, "Frown", 0),
+        )
+        assertEquals(listOf(false, false, true, true, true, false), facialBoneFlags(bones).toList())
+        val skin = MeshSkin(bones, FloatArray(6 * 16), IntArray(0), FloatArray(0), FloatArray(16), FloatArray(0), FloatArray(0), IntArray(0), FloatArray(0))
+        val ints = skin.ints()
+        assertEquals(bones.size, ints[0])
+        assertEquals(listOf(0, 0, 1, 1, 1, 0), (3 until 3 + bones.size).map { ints[it] })
+        assertEquals(3 + 5 * bones.size, ints.size)
+    }
+
     @Test fun modelLayersAreKeyedByTheirPose() {
         val scene = Scene.parse("""<scene title="m" width="100" height="100" fps="30" totalTime="999">
 <model id="1" startTime="0" endTime="999" src="file:///a.glb"/><model id="2" startTime="0" endTime="999" src="file:///a.glb" pose="skin"/></scene>""")

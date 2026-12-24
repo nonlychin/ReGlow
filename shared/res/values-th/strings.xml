@@ -3481,5 +3481,8 @@
     <string name="bone_finger_stiffness">ความแข็งของนิ้ว</string>
     <string name="bone_finger_damping">การหน่วงของนิ้ว</string>
     <string name="bone_finger_spread">การกางนิ้ว</string>
+    <string name="bone_facial_stiffness">ความแข็งของพากย์</string>
+    <string name="bone_facial_damping">การหน่วงของพากย์</string>
+    <string name="bone_facial_spread">การกางพากย์</string>
 
 </resources>

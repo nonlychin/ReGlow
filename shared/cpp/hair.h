@@ -97,4 +97,33 @@ inline float FingerStiffness(int depth, const FingerDynamics& dynamics) {
     return stiffness < 1 ? 1 : stiffness;
 }
 
+struct FacialDynamics {
+    float stiffness = 30;
+    float damping = 1.5;
+    float spread = 0.8f;
+};
+
+inline std::vector<int> FacialChainDepths(const std::vector<int>& parents,
+                                          const std::vector<std::uint8_t>& facial) {
+    std::vector<int> depths(parents.size(), 0);
+    if (facial.size() != parents.size()) return depths;
+    for (std::size_t b = 0; b < parents.size(); b++) {
+        if (facial[b] == 0) continue;
+        const int parent = parents[b];
+        if (parent < 0) {
+            depths[b] = 1;
+        } else if (depths[parent] > 0) {
+            depths[b] = depths[parent] + 1;
+        }
+    }
+    return depths;
+}
+
+inline float FacialStiffness(int depth, const FacialDynamics& dynamics) {
+    const float flop = 1 + (depth > 1 ? (depth - 1) * dynamics.spread : 0);
+    const float stiffness = dynamics.stiffness / flop;
+    return stiffness < 1 ? 1 : stiffness;
+}
+
+
 }

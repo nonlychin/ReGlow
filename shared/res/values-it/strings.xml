@@ -3569,5 +3569,8 @@
     <string name="bone_finger_stiffness">Rigidità delle dita</string>
     <string name="bone_finger_damping">Smorzamento delle dita</string>
     <string name="bone_finger_spread">Apertura delle dita</string>
+    <string name="bone_facial_stiffness">Rigidità del viso</string>
+    <string name="bone_facial_damping">Smorzamento del viso</string>
+    <string name="bone_facial_spread">Apertura del viso</string>
 
 </resources>

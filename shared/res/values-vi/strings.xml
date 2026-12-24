@@ -3481,5 +3481,8 @@
     <string name="bone_finger_stiffness">Độ cứng ngón tay</string>
     <string name="bone_finger_damping">Giảm chấn ngón tay</string>
     <string name="bone_finger_spread">Độ xòe ngón tay</string>
+    <string name="bone_facial_stiffness">Độ cứng mặt</string>
+    <string name="bone_facial_damping">Giảm chấn mặt</string>
+    <string name="bone_facial_spread">Độ xòe mặt</string>
 
 </resources>

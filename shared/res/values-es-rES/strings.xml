@@ -3569,5 +3569,8 @@
     <string name="bone_finger_stiffness">Rigidez de dedos</string>
     <string name="bone_finger_damping">Amortiguación de dedos</string>
     <string name="bone_finger_spread">Separación de dedos</string>
+    <string name="bone_facial_stiffness">Rigidez de la cara</string>
+    <string name="bone_facial_damping">Amortiguación de la cara</string>
+    <string name="bone_facial_spread">Separación de la cara</string>
 
 </resources>

@@ -3613,5 +3613,8 @@
     <string name="bone_finger_stiffness">Sztywność palców</string>
     <string name="bone_finger_damping">Tłumienie palców</string>
     <string name="bone_finger_spread">Rozstawienie palców</string>
+    <string name="bone_facial_stiffness">Sztywność twarzy</string>
+    <string name="bone_facial_damping">Tłumienie twarzy</string>
+    <string name="bone_facial_spread">Rozstawienie twarzy</string>
 
 </resources>

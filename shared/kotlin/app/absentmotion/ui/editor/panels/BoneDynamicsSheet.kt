@@ -63,6 +63,9 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
     val fingerStiffnessValues = listOf(10f, 20f, 40f, 80f)
     val fingerDampingValues = listOf(0.5f, 1f, 2f, 4f)
     val fingerSpreadValues = listOf(0.5f, 1.0f, 2.0f, 5.0f)
+    val facialStiffnessValues = listOf(10f, 20f, 40f, 80f)
+    val facialDampingValues = listOf(0.5f, 1f, 2f, 4f)
+    val facialSpreadValues = listOf(0.5f, 1.0f, 2.0f, 5.0f)
     val saved = layer.liveBoneDynamicsSettings()
     val bakeRefs = layer.boneBakeRefs(boneNode, ref)
     val canBake = bakeRefs.isNotEmpty()
@@ -80,6 +83,9 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
     var fingerStiffness by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> fingerStiffnessValues.indices.minBy { abs(fingerStiffnessValues[it] - s.fingerStiffness) } } ?: 1) }
     var fingerDamping by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> fingerDampingValues.indices.minBy { abs(fingerDampingValues[it] - s.fingerDamping) } } ?: 1) }
     var fingerSpread by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> fingerSpreadValues.indices.minBy { abs(fingerSpreadValues[it] - s.fingerSpread) } } ?: 0) }
+    var facialStiffness by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> facialStiffnessValues.indices.minBy { abs(facialStiffnessValues[it] - s.facialStiffness) } } ?: 1) }
+    var facialDamping by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> facialDampingValues.indices.minBy { abs(facialDampingValues[it] - s.facialDamping) } } ?: 1) }
+    var facialSpread by remember(layer.id, ref) { mutableIntStateOf(saved?.let { s -> facialSpreadValues.indices.minBy { abs(facialSpreadValues[it] - s.facialSpread) } } ?: 0) }
     var live by remember(layer.id, ref, canBake) { mutableStateOf(saved != null || !canBake) }
     val title = stringResource(R.string.bone_dynamics)
     val stiffnessLabel = stringResource(R.string.bone_stiffness)
@@ -156,6 +162,18 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
                         for (index in fingerSpreadValues.indices) RampChip("${fingerSpreadValues[index]}", true, index == fingerSpread) { fingerSpread = index }
                     }
+                    Text(stringResource(R.string.bone_facial_stiffness), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
+                        for (index in facialStiffnessValues.indices) RampChip("${facialStiffnessValues[index].toInt()}", true, index == facialStiffness) { facialStiffness = index }
+                    }
+                    Text(stringResource(R.string.bone_facial_damping), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
+                        for (index in facialDampingValues.indices) RampChip("${facialDampingValues[index]}", true, index == facialDamping) { facialDamping = index }
+                    }
+                    Text(stringResource(R.string.bone_facial_spread), Modifier.padding(top = 10.dp), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
+                        for (index in facialSpreadValues.indices) RampChip("${facialSpreadValues[index]}", true, index == facialSpread) { facialSpread = index }
+                    }
                     Row(Modifier.fillMaxWidth().padding(top = 10.dp).height(34.dp), Arrangement.spacedBy(6.dp)) {
                         RampChip(bakeLabel, canBake, !live) { live = false }
                         RampChip(liveLabel, true, live) { live = true }
@@ -175,6 +193,8 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
                                 eyeRangeValues[eyeRange], eyeTrackValues[eyeTrack],
                                 fingerStiffnessValues[fingerStiffness], fingerDampingValues[fingerDamping],
                                 fingerSpreadValues[fingerSpread],
+                                facialStiffnessValues[facialStiffness], facialDampingValues[facialDamping],
+                                facialSpreadValues[facialSpread],
                             )
                             if (live) {
                                 state.edit { scene -> scene.update(layer.id) { current -> current.withLiveBoneDynamics(chosen) } }

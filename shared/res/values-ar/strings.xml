@@ -3701,5 +3701,8 @@
     <string name="bone_finger_stiffness">صلابة الأصابع</string>
     <string name="bone_finger_damping">تخميد الأصابع</string>
     <string name="bone_finger_spread">تباعد الأصابع</string>
+    <string name="bone_facial_stiffness">صلابة الوجه</string>
+    <string name="bone_facial_damping">تخميد الوجه</string>
+    <string name="bone_facial_spread">تباعد الوجه</string>
 
 </resources>

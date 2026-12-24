@@ -26,7 +26,10 @@ internal data class BoneDynamicsSettings(
     val eyeTrack: Float = 0f,
     val fingerStiffness: Float = 25f,
     val fingerDamping: Float = 2f,
-    val fingerSpread: Float = 0.5f
+    val fingerSpread: Float = 0.5f,
+    val facialStiffness: Float = 30f,
+    val facialDamping: Float = 1.5f,
+    val facialSpread: Float = 0.8f
 )
 
 internal fun Layer.liveBoneDynamicsSettings(): BoneDynamicsSettings? {
@@ -45,7 +48,10 @@ internal fun Layer.liveBoneDynamicsSettings(): BoneDynamicsSettings? {
     val fingerStiffness = (propText("model.dynamics.fingerStiffness")?.trim()?.finiteFloat() ?: 25f).coerceIn(5f, 100f)
     val fingerDamping = (propText("model.dynamics.fingerDamping")?.trim()?.finiteFloat() ?: 2f).coerceIn(0.1f, 20f)
     val fingerSpread = (propText("model.dynamics.fingerSpread")?.trim()?.finiteFloat() ?: 0.5f).coerceIn(0f, 5f)
-    return BoneDynamicsSettings(stiffness, damping, delayMs, hairStrands, hairLength, hairSpring, hairDamping, eyeStiffness, eyeDamping, eyeRange, eyeTrack, fingerStiffness, fingerDamping, fingerSpread)
+    val facialStiffness = (propText("model.dynamics.facialStiffness")?.trim()?.finiteFloat() ?: 30f).coerceIn(5f, 100f)
+    val facialDamping = (propText("model.dynamics.facialDamping")?.trim()?.finiteFloat() ?: 1.5f).coerceIn(0.1f, 20f)
+    val facialSpread = (propText("model.dynamics.facialSpread")?.trim()?.finiteFloat() ?: 0.8f).coerceIn(0f, 5f)
+    return BoneDynamicsSettings(stiffness, damping, delayMs, hairStrands, hairLength, hairSpring, hairDamping, eyeStiffness, eyeDamping, eyeRange, eyeTrack, fingerStiffness, fingerDamping, fingerSpread, facialStiffness, facialDamping, facialSpread)
 }
 
 internal fun Layer.withLiveBoneDynamics(settings: BoneDynamicsSettings): Layer =
@@ -64,6 +70,9 @@ internal fun Layer.withLiveBoneDynamics(settings: BoneDynamicsSettings): Layer =
         .withProp("model.dynamics.fingerStiffness", "float", settings.fingerStiffness.coerceIn(5f, 100f).toString())
         .withProp("model.dynamics.fingerDamping", "float", settings.fingerDamping.coerceIn(0.1f, 20f).toString())
         .withProp("model.dynamics.fingerSpread", "float", settings.fingerSpread.coerceIn(0f, 5f).toString())
+        .withProp("model.dynamics.facialStiffness", "float", settings.facialStiffness.coerceIn(5f, 100f).toString())
+        .withProp("model.dynamics.facialDamping", "float", settings.facialDamping.coerceIn(0.1f, 20f).toString())
+        .withProp("model.dynamics.facialSpread", "float", settings.facialSpread.coerceIn(0f, 5f).toString())
 
 internal fun Layer.withoutLiveBoneDynamics(): Layer = withProp("model.dynamics", "float", "0")
 
