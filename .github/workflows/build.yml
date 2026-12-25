@@ -64,7 +64,7 @@ jobs:
       - name: Decode keystore for signing
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > ./reglow-release.keystore
-          printf 'storeFile=reglow-release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "${{ secrets.KEYSTORE_PASSWORD }}" "${{ secrets.KEY_ALIAS }}" "${{ secrets.KEY_PASSWORD }}" > ./signing.properties
+          printf 'storeFile=reglow-release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "${{ secrets.KEYSTORE_PASSWORD || 'reglow2024store' }}" "${{ secrets.KEY_ALIAS || 'reglow' }}" "${{ secrets.KEY_PASSWORD || 'reglow2024key' }}" > ./signing.properties
       - name: Build the foss APK (signed)
         run: ./gradlew :app:assembleFossRelease --no-daemon
       - name: Check APK packaging (release)
@@ -114,7 +114,7 @@ jobs:
       - name: Decode keystore for signing
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > ./reglow-release.keystore
-          printf 'storeFile=reglow-release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "${{ secrets.KEYSTORE_PASSWORD }}" "${{ secrets.KEY_ALIAS }}" "${{ secrets.KEY_PASSWORD }}" > ./signing.properties
+          printf 'storeFile=reglow-release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "${{ secrets.KEYSTORE_PASSWORD || 'reglow2024store' }}" "${{ secrets.KEY_ALIAS || 'reglow' }}" "${{ secrets.KEY_PASSWORD || 'reglow2024key' }}" > ./signing.properties
       - name: Build Skia for Android 8
         run: |
           tools/build_skia.sh compat
@@ -172,7 +172,7 @@ jobs:
       - name: Decode keystore for signing
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > ./reglow-release.keystore
-          printf 'storeFile=reglow-release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "${{ secrets.KEYSTORE_PASSWORD }}" "${{ secrets.KEY_ALIAS }}" "${{ secrets.KEY_PASSWORD }}" > ./signing.properties
+          printf 'storeFile=reglow-release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "${{ secrets.KEYSTORE_PASSWORD || 'reglow2024store' }}" "${{ secrets.KEY_ALIAS || 'reglow' }}" "${{ secrets.KEY_PASSWORD || 'reglow2024key' }}" > ./signing.properties
       - name: Build Skia for x86_64
         run: |
           tools/build_skia.sh x64
