@@ -3276,6 +3276,9 @@
     <string name="remove_saving">Saving the picture…</string>
     <string name="community_filter_tools">Tools</string>
     <string name="community_filter_themes">Themes</string>
+    <string name="community_filter_3d">3D</string>
+    <string name="community_filter_animation">Animation</string>
+    <string name="community_filter_vfx">VFX</string>
     <string name="ctool_add_from_file">Add from file</string>
     <string name="ctool_add_title">Add this tool?</string>
     <string name="ctool_added">%1$s was added. Find it in Tools.</string>

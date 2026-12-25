@@ -3580,4 +3580,9 @@
     <string name="bone_group_finger">Fingers</string>
     <string name="bone_group_facial">Facial</string>
     <string name="bone_group_material">Material</string>
+    <string name="settings_submission">Soumets ton travail</string>
+    <string name="update_page">Page de mise à jour</string>
+    <string name="update_available_body">Une nouvelle version de ReGlow est prête. Ouvre ReGlow pour la télécharger.</string>
+    <string name="report_suggest_feature">Suggérer une fonctionnalité</string>
+    <string name="report_submission">Soumets ton travail</string>
 </resources>

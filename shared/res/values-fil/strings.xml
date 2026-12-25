@@ -3536,4 +3536,9 @@
     <string name="bone_group_finger">Fingers</string>
     <string name="bone_group_facial">Facial</string>
     <string name="bone_group_material">Material</string>
+    <string name="settings_submission">Isumite ang iyong gawa</string>
+    <string name="update_page">Pahina ng update</string>
+    <string name="update_available_body">May bagong bersyon ng ReGlow. Buksan ang ReGlow para i-download ito.</string>
+    <string name="report_suggest_feature">Magmungkahi ng feature</string>
+    <string name="report_submission">Isumite ang iyong gawa</string>
 </resources>

@@ -3492,4 +3492,9 @@
     <string name="bone_group_finger">Fingers</string>
     <string name="bone_group_facial">Facial</string>
     <string name="bone_group_material">Material</string>
+    <string name="settings_submission">作品を投稿</string>
+    <string name="update_page">アップデートページ</string>
+    <string name="update_available_body">ReGlowの新しいバージョンが利用可能です。ReGlowを開いてダウンロードしてください。</string>
+    <string name="report_suggest_feature">機能を提案する</string>
+    <string name="report_submission">作品を投稿</string>
 </resources>

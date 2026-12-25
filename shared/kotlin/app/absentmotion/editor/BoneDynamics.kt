@@ -28,10 +28,10 @@ internal data class BoneDynamicsSettings(
     val fingerDamping: Float = 2f,
     val fingerSpread: Float = 0.5f,
     val facialStiffness: Float = 30f,
+    val facialDamping: Float = 1.5f,
+    val facialSpread: Float = 0.8f,
     val metallic: Float = 0f,
     val roughness: Float = 1f
-    val facialDamping: Float = 1.5f,
-    val facialSpread: Float = 0.8f
 )
 
 internal fun Layer.liveBoneDynamicsSettings(): BoneDynamicsSettings? {

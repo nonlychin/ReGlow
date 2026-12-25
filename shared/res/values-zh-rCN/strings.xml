@@ -3492,4 +3492,9 @@
     <string name="bone_group_finger">Fingers</string>
     <string name="bone_group_facial">Facial</string>
     <string name="bone_group_material">Material</string>
+    <string name="settings_submission">提交你的作品</string>
+    <string name="update_page">更新页面</string>
+    <string name="update_available_body">ReGlow 新版本已就绪。打开 ReGlow 下载。</string>
+    <string name="report_suggest_feature">建议功能</string>
+    <string name="report_submission">提交你的作品</string>
 </resources>

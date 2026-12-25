@@ -224,6 +224,7 @@ internal fun BoneDynamicsSheet(state: EditorState, layer: Layer, ref: PropRef, b
                                 fingerSpreadValues[fingerSpread],
                                 facialStiffnessValues[facialStiffness], facialDampingValues[facialDamping],
                                 facialSpreadValues[facialSpread],
+                                metallicValues[metallic], roughnessValues[roughness],
                             )
                             if (live) {
                                 state.edit { scene -> scene.update(layer.id) { current -> current.withLiveBoneDynamics(chosen) } }
