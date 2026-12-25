@@ -1,0 +1,107 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<scene title="Tarot Preset" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#ff110c09" totalTime="2000" fps="30" am="app.absentmotion" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <shape id="7001" label="Circle" startTime="0" endTime="2000" fillType="color" mediaFillMode="fill" s=".circle">
+    <transform>
+      <location value="540.000000,960.000000,0.000000">
+        <kf t="0.000000" v="540.000000,960.000000,0.000000" />
+        <kf t="1.000000" v="540.000000,960.000000,0.000000" e="cubicBezier 0.42 0 0.58 1" />
+      </location>
+      <scale value="0.000000,0.000000">
+        <kf t="0.000000" v="0.000000,0.000000" />
+        <kf t="1.000000" v="1.500000,1.500000" e="cubicBezier 0.42 0 0.58 1" />
+      </scale>
+    </transform>
+    <fillColor value="#ffcf1c22" />
+    <property name="size" type="vec2" value="120.000000,120.000000" />
+  </shape>
+  <shape id="7002" label="Pentagram" startTime="0" endTime="2000" fillType="color" mediaFillMode="fill" s=".star">
+    <transform>
+      <location value="540.000000,400.000000,0.000000">
+        <kf t="0.000000" v="540.000000,400.000000,0.000000" />
+        <kf t="1.000000" v="540.000000,400.000000,0.000000" e="cubicBezier 0 0 0.58 1" />
+      </location>
+      <scale value="2.000000,2.000000" />
+    </transform>
+    <fillColor value="#ffa32b1a" />
+    <property name="radius" type="float" value="100.000000" />
+    <property name="closed" type="toggle" value="false" />
+  </shape>
+  <shape id="7003" label="API" startTime="0" endTime="2000" fillType="color" mediaFillMode="fill" s=".star">
+    <transform>
+      <location value="540.000000,1440.000000,0.000000">
+        <kf t="0.000000" v="540.000000,1440.000000,0.000000" />
+        <kf t="1.000000" v="540.000000,1440.000000,0.000000" e="cubicBezier 0.42 0 0.58 1" />
+      </location>
+      <scale value="1.000000,1.000000">
+        <kf t="0.000000" v="0.500000,0.500000" />
+        <kf t="1.000000" v="1.000000,1.000000" e="cubicBezier 0.42 0 0.58 1" />
+      </scale>
+    </transform>
+    <fillColor value="#ff7b1f00" />
+    <property name="radius" type="float" value="60.000000" />
+    <property name="closed" type="toggle" value="true" />
+  </shape>
+  <shape id="7004" label="Glow" startTime="0" endTime="2000" fillType="color" mediaFillMode="fill" s=".circle">
+    <transform>
+      <location value="180.000000,960.000000,0.000000">
+        <kf t="0.000000" v="180.000000,960.000000,0.000000" />
+        <kf t="1.000000" v="180.000000,960.000000,0.000000" e="cubicBezier 0 0 0.58 1" />
+      </location>
+      <scale value="0.000000,0.000000">
+        <kf t="0.000000" v="0.000000,0.000000" />
+        <kf t="1.000000" v="1.800000,1.800000" e="cubicBezier 0.42 0 0.58 1" />
+      </scale>
+    </transform>
+    <fillColor value="#fffdffdd" />
+    <property name="size" type="vec2" value="60.000000,60.000000" />
+  </shape>
+  <shape id="7005" label="API Circle" startTime="0" endTime="2000" fillType="color" mediaFillMode="fill" s=".circle">
+    <transform>
+      <location value="960.000000,1440.000000,0.000000">
+        <kf t="0.000000" v="960.000000,1440.000000,0.000000" />
+        <kf t="1.000000" v="960.000000,1440.000000,0.000000" e="cubicBezier 0.42 0 0.58 1" />
+      </location>
+      <scale value="0.000000,0.000000">
+        <kf t="0.000000" v="0.000000,0.000000" />
+        <kf t="1.000000" v="1.200000,1.200000" e="cubicBezier 0 0 0.58 1" />
+      </scale>
+    </transform>
+    <fillColor value="#ff1a0f00" />
+    <property name="size" type="vec2" value="80.000000,80.000000" />
+  </shape>
+  <shape id="7006" label="API2" startTime="0" endTime="2000" fillType="color" mediaFillMode="fill" s=".star">
+    <transform>
+      <location value="180.000000,960.000000,0.000000">
+        <kf t="0.000000" v="180.000000,960.000000,0.000000" />
+        <kf t="1.000000" v="180.000000,960.000000,0.000000" e="cubicBezier 0 0 0.58 1" />
+      </location>
+      <scale value="1.000000,1.000000">
+        <kf t="0.000000" v="0.500000,0.500000" />
+        <kf t="1.000000" v="1.000000,1.000000" e="cubicBezier 0 0 0.58 1" />
+      </scale>
+    </transform>
+    <fillColor value="#ffb31b00" />
+    <property name="radius" type="float" value="60.000000" />
+    <property name="closed" type="toggle" value="true" />
+  </shape>
+  <shape id="7007" label="Text" startTime="0" endTime="2000" fillType="color" mediaFillMode="fill" size="36.000000" font="googlefonts?name=Roboto&amp;weight=700" wrapWidth="800" align="center">
+    <transform>
+      <location value="540.000000,1800.000000,0.000000">
+        <kf t="0.000000" v="540.000000,1950.000000,0.000000" />
+        <kf t="1.000000" v="540.000000,1800.000000,0.000000" e="cubicBezier 0.42 0 0.58 1" />
+      </location>
+    </transform>
+    <fillColor value="#ffffffff" />
+    <content>Swipe for more</content>
+  </shape>
+  <text id="7010" label="Title" startTime="0" endTime="2000" fillType="color" mediaFillMode="fill" size="30.000000" font="googlefonts?name=Roboto&amp;weight=700" wrapWidth="800" align="center">
+    <transform>
+      <location value="540.000000,1700.000000,0.000000">
+        <kf t="0.000000" v="540.000000,1950.000000,0.000000" />
+        <kf t="1.000000" v="540.000000,1700.000000,0.000000" e="cubicBezier 0.42 0 0.58 1" />
+      </location>
+    </transform>
+    <fillColor value="#ffffffff" />
+    <content>Tarot Motion Graphic</content>
+  </text>
+</scene>

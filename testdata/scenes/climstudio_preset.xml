@@ -1,0 +1,78 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<scene title="Climstudio Preset" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#ff14161f" totalTime="2000" fps="30" am="app.absentmotion" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <shape id="8001" label="Background" startTime="0" endTime="2000" fillType="color" mediaFillMode="fill" s=".rect">
+    <transform>
+      <location value="0.000000,0.000000,0.000000" />
+      <scale value="1.000000,1.000000" />
+    </transform>
+    <fillColor value="#ff14161f" />
+    <property name="size" type="vec2" value="1080.000000,1920.000000" />
+  </shape>
+  <shape id="8002" label="Neon Purple" startTime="0" endTime="2000" fillType="color" mediaFillMode="fill" s=".star">
+    <transform>
+      <location value="540.000000,400.000000,0.000000" />
+      <scale value="1.500000,1.500000" />
+    </transform>
+    <fillColor value="#ff791ef7" />
+    <property name="radius" type="float" value="80.000000" />
+    <property name="closed" type="toggle" value="true" />
+  </shape>
+  <shape id="8003" label="Neon Magenta" startTime="0" endTime="2000" fillType="color" mediaFillMode="fill" s=".star">
+    <transform>
+      <location value="540.000000,600.000000,0.000000" />
+      <scale value="1.500000,1.500000" />
+    </transform>
+    <fillColor value="#ffd20583" />
+    <property name="radius" type="float" value="80.000000" />
+    <property name="closed" type="toggle" value="true" />
+  </shape>
+  <shape id="8005" label="API Shape" startTime="0" endTime="2000" fillType="color" mediaFillMode="fill" s=".star">
+    <transform>
+      <location value="540.000000,800.000000,0.000000" />
+      <scale value="1.000000,1.000000" />
+    </transform>
+    <fillColor value="#ffa0a0f0" />
+    <property name="radius" type="float" value="50.000000" />
+    <property name="closed" type="toggle" value="true" />
+  </shape>
+  <shape id="8006" label="Glow Pulse" startTime="0" endTime="2000" fillType="color" mediaFillMode="fill" s=".circle">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+      <scale value="0.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffffffff" />
+    <property name="size" type="vec2" value="0.000000,0.000000" />
+  </shape>
+  <text id="8007" label="Text Left" startTime="0" endTime="2000" fillType="color" mediaFillMode="fill" size="30.000000" font="googlefonts?name=Roboto&amp;weight=400" wrapWidth="600" align="left">
+    <transform>
+      <location value="200.000000,100.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffe6e8f0" />
+    <content>Swipe up</content>
+  </text>
+  <text id="8008" label="Text Right" startTime="0" endTime="2000" fillType="color" mediaFillMode="fill" size="30.000000" font="googlefonts?name=Roboto&amp;weight=400" wrapWidth="600" align="right">
+    <transform>
+      <location value="920.000000,100.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffe6e8f0" />
+    <content>Explore</content>
+  </text>
+  <shape id="8009" label="API Accent" startTime="0" endTime="2000" fillType="color" mediaFillMode="fill" s=".star">
+    <transform>
+      <location value="540.000000,1800.000000,0.000000" />
+      <scale value="1.500000,1.500000" />
+    </transform>
+    <fillColor value="#ff00c2ff" />
+    <property name="radius" type="float" value="80.000000" />
+    <property name="closed" type="toggle" value="true" />
+  </shape>
+  <shape id="8010" label="API Bottom" startTime="0" endTime="2000" fillType="color" mediaFillMode="fill" s=".star">
+    <transform>
+      <location value="540.000000,1600.000000,0.000000" />
+      <scale value="1.500000,1.500000" />
+    </transform>
+    <fillColor value="#ff00d2ff" />
+    <property name="radius" type="float" value="80.000000" />
+    <property name="closed" type="toggle" value="true" />
+  </shape>
+</scene>
