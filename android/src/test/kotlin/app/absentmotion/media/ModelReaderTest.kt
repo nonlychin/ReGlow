@@ -466,8 +466,8 @@ class ModelReaderTest {
         val skin = MeshSkin(bones, FloatArray(6 * 16), IntArray(0), FloatArray(0), FloatArray(16), FloatArray(0), FloatArray(0), IntArray(0), FloatArray(0))
         val ints = skin.ints()
         assertEquals(bones.size, ints[0])
-        assertEquals(listOf(0, 0, 1, 1, 1, 0), (3 until 3 + bones.size).map { ints[it] })
-        assertEquals(3 + 5 * bones.size, ints.size)
+        assertEquals(listOf(0, 0, 1, 1, 1, 0), (3 + 3 * bones.size until 3 + 4 * bones.size).map { ints[it] })
+        assertEquals(3 + 7 * bones.size, ints.size)
     }
 
     @Test fun eyeBoneFlagsAreDetectedFromTheirNames() {
@@ -494,17 +494,17 @@ class ModelReaderTest {
         assertEquals(listOf(false, false, true, true, true, false), fingerBoneFlags(bones).toList())
         val skin = MeshSkin(bones, FloatArray(6 * 16), IntArray(0), FloatArray(0), FloatArray(16), FloatArray(0), FloatArray(0), IntArray(0), FloatArray(0))
         val ints = skin.ints()
-        assertEquals(listOf(0, 0, 0, 0, 0, 0), (3 + 2 * bones.size until 3 + 3 * bones.size).map { ints[it] })
+        assertEquals(listOf(0, 0, 1, 1, 1, 0), (3 + 2 * bones.size until 3 + 3 * bones.size).map { ints[it] })
     }
 
     @Test fun facialBonesAreDetectedFromTheirNames() {
         val bones = listOf(
             ModelBone(0, "Root", -1),
             ModelBone(1, "Head", 0),
-            ModelBone(2, "Eye_L", 1),
+            ModelBone(2, "Jaw", 1),
             ModelBone(3, "Bone.012", 2),
-            ModelBone(4, "Eye", 1),
-            ModelBone(5, "Frown", 0),
+            ModelBone(4, "Cheek_L", 1),
+            ModelBone(5, "Eye_L", 1),
         )
         assertEquals(listOf(false, false, true, true, true, false), facialBoneFlags(bones).toList())
         val skin = MeshSkin(bones, FloatArray(6 * 16), IntArray(0), FloatArray(0), FloatArray(16), FloatArray(0), FloatArray(0), IntArray(0), FloatArray(0))
