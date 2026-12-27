@@ -215,12 +215,19 @@ void NormalizeRotation(Matrix& m, const Matrix& target) {
 
 struct BoneSpring {
     Matrix value{}, velocity{};
+    int numBones;
+    std::vector<float> stiffnesses;
+    std::vector<float> dampings;
+    std::vector<float> springs;
 
-    SkM44 advance(const SkM44& targetWorld, float stiffness, float damping) {
+    SkM44 advance(const SkM44& targetWorld,
+                  const std::vector<float>& stiffnesses,
+                  const std::vector<float>& dampings,
+                  const std::vector<float>& springs) {
         Matrix target;
         targetWorld.getColMajor(target.data());
-        for (int i : {0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14}) {
-            velocity[i] += (stiffness * (target[i] - value[i]) - damping * velocity[i]) * kSpringStep;
+        for (size_t i = 0; i < stiffnesses.size(); ++i) {
+            velocity[i] += (stiffnesses[i] * (target[i] - value[i]) - dampings[i] * velocity[i]) * kSpringStep;
             value[i] += velocity[i] * kSpringStep;
         }
         if (value == target) return targetWorld;
@@ -285,6 +292,9 @@ struct SpringState {
         historyIndex.assign(count, -1);
         springStiffness.assign(count, l.liveBones->stiffness);
         springDamping.assign(count, l.liveBones->damping);
+        springs.emplace_back();
+        springs[i] = l.liveBones->stiffness[i];
+        springs[i] = l.liveBones->damping[i];
         for (size_t b = 0; b < count; b++) {
             const int parent = s->parents[b];
             const bool movingParent = parent >= 0 && (animated[parent] || layerMoves);
@@ -350,7 +360,7 @@ struct SpringState {
             const int spring = springIndex[b];
             const SkM44 local = BoneLocal(s, b, turns[b]);
             if (tick > 0 && spring >= 0) {
-                worlds[b] = springs[spring].advance(delayedParent(parent) * local, springStiffness[b], springDamping[b]);
+                worlds[b] = springs[spring].advance(delayedParent(parent) * local, stiffnesses[b], dampings[b], springs[b]);
             } else {
                 worlds[b] = parent >= 0 ? worlds[parent] * local : (layerMoves ? frame * local : local);
                 if (spring >= 0) {
