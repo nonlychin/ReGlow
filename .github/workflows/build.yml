@@ -58,6 +58,7 @@ jobs:
           fi
           key_path="$RUNNER_TEMP/reglow-release.keystore"
           properties_path="$RUNNER_TEMP/legacy-signing.properties"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git fetch --quiet --no-tags --depth=1 origin "$LEGACY_KEY_COMMIT"
           git show "$LEGACY_KEY_COMMIT:reglow-release.keystore" > "$key_path"
           git show "$LEGACY_KEY_COMMIT:signing.properties" > "$properties_path"
@@ -141,6 +142,7 @@ jobs:
           fi
           key_path="$RUNNER_TEMP/reglow-release.keystore"
           properties_path="$RUNNER_TEMP/legacy-signing.properties"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git fetch --quiet --no-tags --depth=1 origin "$LEGACY_KEY_COMMIT"
           git show "$LEGACY_KEY_COMMIT:reglow-release.keystore" > "$key_path"
           git show "$LEGACY_KEY_COMMIT:signing.properties" > "$properties_path"
@@ -230,6 +232,7 @@ jobs:
           fi
           key_path="$RUNNER_TEMP/reglow-release.keystore"
           properties_path="$RUNNER_TEMP/legacy-signing.properties"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git fetch --quiet --no-tags --depth=1 origin "$LEGACY_KEY_COMMIT"
           git show "$LEGACY_KEY_COMMIT:reglow-release.keystore" > "$key_path"
           git show "$LEGACY_KEY_COMMIT:signing.properties" > "$properties_path"
