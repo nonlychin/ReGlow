@@ -47,7 +47,7 @@ jobs:
           submodules: recursive
           path: ${{ inputs.subdir || '.' }}
       - name: Configure ReGlow release signing
-        if: \${{ github.event_name != 'pull_request' }}
+        if: ${{ github.event_name != 'pull_request' }}
         env:
           LEGACY_KEY_COMMIT: 15a77d378e8d4cfb3c3f5907d525bb9554e9fb54
         run: |
@@ -68,7 +68,7 @@ jobs:
           test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
           keytool -list -storetype PKCS12 -keystore "$key_path" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           fingerprint="$(keytool -list -v -storetype PKCS12 -keystore "$key_path" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" 2>/dev/null | awk -F': ' '/SHA256:/{gsub(/:/, "", $2); print tolower($2); exit}')"
-          test "\${#fingerprint}" -eq 64 || { echo "::error::Could not read release signing certificate fingerprint"; exit 1; }
+          test "${#fingerprint}" -eq 64 || { echo "::error::Could not read release signing certificate fingerprint"; exit 1; }
           python3 - "$fingerprint" <<'PY'
           from pathlib import Path
           import re
@@ -465,7 +465,7 @@ jobs:
           submodules: recursive
           path: ${{ inputs.subdir || '.' }}
       - name: Configure ReGlow release signing
-        if: \${{ github.event_name != 'pull_request' }}
+        if: ${{ github.event_name != 'pull_request' }}
         env:
           LEGACY_KEY_COMMIT: 15a77d378e8d4cfb3c3f5907d525bb9554e9fb54
         run: |
@@ -486,7 +486,7 @@ jobs:
           test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
           keytool -list -storetype PKCS12 -keystore "$key_path" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           fingerprint="$(keytool -list -v -storetype PKCS12 -keystore "$key_path" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" 2>/dev/null | awk -F': ' '/SHA256:/{gsub(/:/, "", $2); print tolower($2); exit}')"
-          test "\${#fingerprint}" -eq 64 || { echo "::error::Could not read release signing certificate fingerprint"; exit 1; }
+          test "${#fingerprint}" -eq 64 || { echo "::error::Could not read release signing certificate fingerprint"; exit 1; }
           python3 - "$fingerprint" <<'PY'
           from pathlib import Path
           import re
@@ -812,7 +812,7 @@ jobs:
           submodules: recursive
           path: ${{ inputs.subdir || '.' }}
       - name: Configure ReGlow release signing
-        if: \${{ github.event_name != 'pull_request' }}
+        if: ${{ github.event_name != 'pull_request' }}
         env:
           LEGACY_KEY_COMMIT: 15a77d378e8d4cfb3c3f5907d525bb9554e9fb54
         run: |
@@ -833,7 +833,7 @@ jobs:
           test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
           keytool -list -storetype PKCS12 -keystore "$key_path" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           fingerprint="$(keytool -list -v -storetype PKCS12 -keystore "$key_path" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" 2>/dev/null | awk -F': ' '/SHA256:/{gsub(/:/, "", $2); print tolower($2); exit}')"
-          test "\${#fingerprint}" -eq 64 || { echo "::error::Could not read release signing certificate fingerprint"; exit 1; }
+          test "${#fingerprint}" -eq 64 || { echo "::error::Could not read release signing certificate fingerprint"; exit 1; }
           python3 - "$fingerprint" <<'PY'
           from pathlib import Path
           import re
