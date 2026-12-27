@@ -242,7 +242,7 @@ private class MeshBuilder(val skinned: Boolean = false) {
             val s = 1f / radius
             MeshSkin(skeleton.bones, skeleton.locals, skeleton.jointBones, skeleton.inverseBinds,
                 floatArrayOf(s, 0f, 0f, 0f, 0f, -s, 0f, 0f, 0f, 0f, -s, 0f, -s * centre[0], -s * centre[1], -s * centre[2], 1f),
-                pick(bind, 3), pick(bindNormals, 3), pickedJoints, pick(weights, 4), boneGroups = skeleton.boneGroups))
+                pick(bind, 3), pick(bindNormals, 3), pickedJoints, pick(weights, 4), boneGroups = skeleton.boneGroups)
         }
         return Mesh(p, pick(normals, 3), pick(uvs, 2), IntArray(used) { colors.data[keep[it]] }, triangles.array(), slots.array(), textures, twoSided,
             parts.array(), materials, skin)
