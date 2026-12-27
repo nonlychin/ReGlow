@@ -167,6 +167,7 @@ struct LiveBoneDynamics {
     float eyeStiffness, eyeDamping, eyeRange, eyeTrack;
     float fingerStiffness, fingerDamping, fingerSpread;
     float metallic, roughness, facialStiffness, facialDamping, facialSpread;
+    int boneGroup = 0;
 };
 
 struct SpriteFrame {
