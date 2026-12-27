@@ -57,7 +57,7 @@ internal object ManifestSource : UpdateSource {
     }
 }
 
-internal const val RELEASE_SIGNER = "5faf34792b681e8806a143e8a71c3cc550b4e5edd388ba292a46dc09cdb7e964"
+internal const val RELEASE_SIGNER = "e000633148cb37025af9fefd2a3c82b7cb7c8c8880a6de4ece09fc73c66446cb"
 
 internal val STORE_INSTALLERS = setOf("com.android.vending")
 
