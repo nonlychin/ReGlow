@@ -466,7 +466,7 @@ class ModelReaderTest {
         val skin = MeshSkin(bones, FloatArray(6 * 16), IntArray(0), FloatArray(0), FloatArray(16), FloatArray(0), FloatArray(0), IntArray(0), FloatArray(0))
         val ints = skin.ints()
         assertEquals(bones.size, ints[0])
-        assertEquals(listOf(0, 0, 1, 1, 1, 0), (3 + 3 * bones.size until 3 + 4 * bones.size).map { ints[it] })
+        assertEquals(listOf(0, 0, 1, 1, 1, 0), (3 until 3 + bones.size).map { ints[it] })
         assertEquals(3 + 7 * bones.size, ints.size)
     }
 
@@ -510,8 +510,8 @@ class ModelReaderTest {
         val skin = MeshSkin(bones, FloatArray(6 * 16), IntArray(0), FloatArray(0), FloatArray(16), FloatArray(0), FloatArray(0), IntArray(0), FloatArray(0))
         val ints = skin.ints()
         assertEquals(bones.size, ints[0])
-        assertEquals(listOf(0, 0, 1, 1, 1, 0), (3 until 3 + bones.size).map { ints[it] })
-        assertEquals(3 + 5 * bones.size, ints.size)
+        assertEquals(listOf(0, 0, 1, 1, 1, 0), (3 + 3 * bones.size until 3 + 4 * bones.size).map { ints[it] })
+        assertEquals(3 + 7 * bones.size, ints.size)
     }
 
     @Test fun modelLayersAreKeyedByTheirPose() {
