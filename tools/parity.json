@@ -1959,6 +1959,11 @@
       "desktop": null,
       "feature": "home.crash_logs",
       "reason": "Android keeps no ANR trace on some phones, so a watchdog saves where the screen was stuck for the next ANR entry; computers have no ANR reports"
+    },
+    "app/absentmotion/ui/home/UpdateNotifier.kt": {
+      "desktop": null,
+      "feature": "home.updates",
+      "reason": "Posts update notifications through Android NotificationManager and the Android status bar; desktop update notices are handled by the desktop app UI."
     }
   }
 }
