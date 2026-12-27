@@ -7813,5 +7813,7 @@
  "xml_err_too_many": "The file has too many elements",
  "xml_err_unexpected_end": "The file ends unexpectedly inside %1$s",
  "your_asset_collection_is_empty": "Your asset collection is empty",
- "your_video_ended_early_so_its": "Your video ended early, so its last frame is held.\nSwap in a longer clip for a cleaner result."
+ "your_video_ended_early_so_its": "Your video ended early, so its last frame is held.\nSwap in a longer clip for a cleaner result.",
+ "tools_filament": "3D Viewer (Filament)",
+ "tools_filament_about": "Preview 3D models with PBR materials, lighting, and real-time rendering"
 }
