@@ -3472,4 +3472,6 @@
     <string name="update_available_body">Đã có phiên bản ReGlow mới. Mở ReGlow để tải xuống.</string>
     <string name="report_suggest_feature">Đề xuất tính năng</string>
     <string name="report_submission">Gửi tác phẩm của bạn</string>
+    <string name="tools_filament">Trình xem 3D (Filament)</string>
+    <string name="tools_filament_about">Xem trước mô hình 3D với vật liệu PBR, ánh sáng và kết xuất thời gian thực</string>
 </resources>

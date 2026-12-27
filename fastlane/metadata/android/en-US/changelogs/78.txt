@@ -1,0 +1,3 @@
+Fixed:
+- Removed the unfinished Filament viewer from the production Tools list until its preview and export flow is ready.
+- Completed the missing 3D viewer translations and corrected Urdu right-to-left text display.

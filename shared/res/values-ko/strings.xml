@@ -3472,4 +3472,6 @@
     <string name="update_available_body">새 ReGlow 버전을 사용할 수 있습니다. 다운로드하려면 ReGlow를 여세요.</string>
     <string name="report_suggest_feature">기능 제안</string>
     <string name="report_submission">작업 제출</string>
+    <string name="tools_filament">3D 뷰어(Filament)</string>
+    <string name="tools_filament_about">PBR 재질, 조명 및 실시간 렌더링으로 3D 모델 미리보기</string>
 </resources>

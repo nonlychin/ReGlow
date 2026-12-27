@@ -3604,4 +3604,6 @@
     <string name="update_available_body">Доступна нова версія ReGlow. Відкрийте ReGlow, щоб завантажити її.</string>
     <string name="report_suggest_feature">Запропонувати функцію</string>
     <string name="report_submission">Надіслати свою роботу</string>
+    <string name="tools_filament">3D-переглядач (Filament)</string>
+    <string name="tools_filament_about">Попередній перегляд 3D-моделей із матеріалами PBR, освітленням і рендерингом у реальному часі</string>
 </resources>

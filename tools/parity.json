@@ -1964,6 +1964,18 @@
       "desktop": null,
       "feature": "home.updates",
       "reason": "Posts update notifications through Android NotificationManager and the Android status bar; desktop update notices are handled by the desktop app UI."
+    },
+    "app/absentmotion/filament/FilamentEngine.kt": {
+      "desktop": null,
+      "reason": "Experimental Filament engine uses Android Surface and SwapChain APIs; the desktop app keeps its separate renderer."
+    },
+    "app/absentmotion/filament/FilamentExportBridge.kt": {
+      "desktop": null,
+      "reason": "Experimental frame-capture bridge targets the Android Filament engine; desktop export uses the existing desktop export pipeline."
+    },
+    "app/absentmotion/filament/FilamentPreviewScreen.kt": {
+      "desktop": null,
+      "reason": "Experimental Compose TextureView preview is Android-only; desktop preview uses the desktop window renderer."
     }
   }
 }

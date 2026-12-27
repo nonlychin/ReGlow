@@ -3472,4 +3472,6 @@
     <string name="update_available_body">ReGlow 有新版本了。開啟 ReGlow 即可下載。</string>
     <string name="report_suggest_feature">建議功能</string>
     <string name="report_submission">提交作品</string>
+    <string name="tools_filament">3D 檢視器（Filament）</string>
+    <string name="tools_filament_about">使用 PBR 材質、光照和即時算繪預覽 3D 模型</string>
 </resources>

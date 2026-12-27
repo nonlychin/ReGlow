@@ -3513,7 +3513,9 @@
     <string name="sprite_sprint">تیز دوڑ</string>
     <string name="settings_submission">اپنا کام جمع کریں</string>
     <string name="update_page">اپ ڈیٹ کا صفحہ</string>
-    <string name="update_available_body">ReGlow کا نیا ورژن تیار ہے۔ اسے ڈاؤن لوڈ کرنے کے لیے ReGlow کھولیں۔</string>
+    <string name="update_available_body">&#x200F;ReGlow کا نیا ورژن تیار ہے۔ اسے ڈاؤن لوڈ کرنے کے لیے ReGlow کھولیں۔</string>
     <string name="report_suggest_feature">نئی خصوصیت تجویز کریں</string>
     <string name="report_submission">اپنا کام جمع کریں</string>
+    <string name="tools_filament">3D ویوئر (Filament)</string>
+    <string name="tools_filament_about">PBR مواد، روشنی اور حقیقی وقت کی رینڈرنگ کے ساتھ 3D ماڈلز کا پیش منظر دیکھیں</string>
 </resources>

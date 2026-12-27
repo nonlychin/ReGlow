@@ -3516,4 +3516,6 @@
     <string name="update_available_body">Er staat een nieuwe versie van ReGlow klaar. Open ReGlow om deze te downloaden.</string>
     <string name="report_suggest_feature">Functie voorstellen</string>
     <string name="report_submission">Je werk indienen</string>
+    <string name="tools_filament">3D-viewer (Filament)</string>
+    <string name="tools_filament_about">Bekijk een voorbeeld van 3D-modellen met PBR-materialen, belichting en realtime rendering</string>
 </resources>

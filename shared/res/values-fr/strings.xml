@@ -3560,4 +3560,6 @@
     <string name="update_available_body">Une nouvelle version de ReGlow est prête. Ouvrez ReGlow pour la télécharger.</string>
     <string name="report_suggest_feature">Suggérer une fonctionnalité</string>
     <string name="report_submission">Envoyer votre travail</string>
+    <string name="tools_filament">Visionneuse 3D (Filament)</string>
+    <string name="tools_filament_about">Prévisualisez des modèles 3D avec des matériaux PBR, un éclairage et un rendu en temps réel</string>
 </resources>

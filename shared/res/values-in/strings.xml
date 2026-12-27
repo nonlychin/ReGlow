@@ -3472,4 +3472,6 @@
     <string name="sprite_record">Rekam</string>
     <string name="sprite_run">Lari</string>
     <string name="sprite_sprint">Sprint</string>
+    <string name="tools_filament">Penampil 3D (Filament)</string>
+    <string name="tools_filament_about">Pratinjau model 3D dengan material PBR, pencahayaan, dan rendering waktu nyata</string>
 </resources>

@@ -8,6 +8,12 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.6.5]
+
+### Fixed
+- Keep the unfinished Filament 3D viewer experiment out of the production Tools list until its preview and export workflow is ready.
+- Complete the missing 3D viewer translations and correct Urdu right-to-left text direction.
+
 ## [5.6.4]
 
 ### Added
