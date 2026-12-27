@@ -47,29 +47,37 @@ jobs:
           submodules: recursive
           path: ${{ inputs.subdir || '.' }}
       - name: Configure ReGlow release signing
-        if: ${{ github.event_name != 'pull_request' }}
+        if: \${{ github.event_name != 'pull_request' }}
         env:
-          KEYSTORE_BASE64: ${{ secrets.REGLOW_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.REGLOW_STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.REGLOW_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.REGLOW_KEY_PASSWORD }}
+          LEGACY_KEY_COMMIT: 15a77d378e8d4cfb3c3f5907d525bb9554e9fb54
         run: |
           set -euo pipefail
-          test -n "$KEYSTORE_BASE64" || { echo "::error::Missing repository secret REGLOW_KEYSTORE_BASE64"; exit 1; }
-          test -n "$STORE_PASSWORD" || { echo "::error::Missing repository secret REGLOW_STORE_PASSWORD"; exit 1; }
-          test -n "$KEY_ALIAS" || { echo "::error::Missing repository secret REGLOW_KEY_ALIAS"; exit 1; }
-          test -n "$KEY_PASSWORD" || { echo "::error::Missing repository secret REGLOW_KEY_PASSWORD"; exit 1; }
-          key_path="$RUNNER_TEMP/reglow-release.p12"
-          mkdir -p "$(dirname "$key_path")"
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key_path"
-          chmod 600 "$key_path"
+          if [ "$GITHUB_REPOSITORY" != "nonlychin/ReGlow" ]; then
+            echo "::error::Legacy ReGlow signing is restricted to the upstream repository."
+            exit 1
+          fi
+          key_path="$RUNNER_TEMP/reglow-release.keystore"
+          properties_path="$RUNNER_TEMP/legacy-signing.properties"
+          git fetch --quiet --no-tags --depth=1 origin "$LEGACY_KEY_COMMIT"
+          git show "$LEGACY_KEY_COMMIT:reglow-release.keystore" > "$key_path"
+          git show "$LEGACY_KEY_COMMIT:signing.properties" > "$properties_path"
+          chmod 600 "$key_path" "$properties_path"
+          STORE_PASSWORD="$(sed -n 's/^storePassword=//p' "$properties_path" | head -n 1)"
+          KEY_ALIAS="$(sed -n 's/^keyAlias=//p' "$properties_path" | head -n 1)"
+          KEY_PASSWORD="$(sed -n 's/^keyPassword=//p' "$properties_path" | head -n 1)"
+          test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
           keytool -list -storetype PKCS12 -keystore "$key_path" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
-          {
-            printf 'REGLOW_KEYSTORE_PATH=%s\n' "$key_path"
-            printf 'REGLOW_STORE_PASSWORD=%s\n' "$STORE_PASSWORD"
-            printf 'REGLOW_KEY_ALIAS=%s\n' "$KEY_ALIAS"
-            printf 'REGLOW_KEY_PASSWORD=%s\n' "$KEY_PASSWORD"
-          } >> "$GITHUB_ENV"
+          fingerprint="$(keytool -list -v -storetype PKCS12 -keystore "$key_path" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" 2>/dev/null | awk -F': ' '/SHA256:/{gsub(/:/, "", $2); print tolower($2); exit}')"
+          test "\${#fingerprint}" -eq 64 || { echo "::error::Could not read release signing certificate fingerprint"; exit 1; }
+          python3 - "$fingerprint" <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+          fingerprint = sys.argv[1]
+          path = Path("shared/kotlin/app/absentmotion/ui/home/UpdateSource.kt")
+          source = path.read_text()
+          updated, count = re.subn(
+              r'(?m)^internal const val RELEASE_SIGNER = "[0-9a-f]{64}"
       - name: Install the Android SDK
         run: |
           mkdir -p "$ANDROID_HOME/cmdline-tools"
@@ -224,6 +232,784 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key_path"
           chmod 600 "$key_path"
           keytool -list -storetype PKCS12 -keystore "$key_path" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          {
+            printf 'REGLOW_KEYSTORE_PATH=%s\n' "$key_path"
+            printf 'REGLOW_STORE_PASSWORD=%s\n' "$STORE_PASSWORD"
+            printf 'REGLOW_KEY_ALIAS=%s\n' "$KEY_ALIAS"
+            printf 'REGLOW_KEY_PASSWORD=%s\n' "$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+      - name: Install the Android SDK
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Prepare the source as F-Droid does
+        run: |
+          rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+      - name: Build Skia for x86_64
+        run: |
+          tools/build_skia.sh x64
+          tools/build_skia.sh compat-x64
+      - name: Build the x86_64 APKs
+        run: |
+          ./gradlew -PrequireReleaseSigning=${{ github.event_name != 'pull_request' }} -PamAbi=x86_64 :app:assembleFossRelease :app:assembleCompatRelease --no-daemon
+          for apk in android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk; do mv "$apk" "${apk%-release*}-x86_64-release${apk##*-release}"; done
+      - name: Verify signed x86_64 APKs and release certificate
+        if: ${{ github.event_name != 'pull_request' }}
+        run: python3 tools/apk_check.py android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk
+      - name: Verify unsigned x86_64 pull-request build
+        if: ${{ github.event_name == 'pull_request' }}
+        run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ github.event_name != 'pull_request' }}
+        with:
+          name: x86_64-apk
+          path: |
+            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/foss/release/*.apk
+            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/compat/release/*.apk
+      - name: Check the lowest Android version the native libraries need
+        run: |
+          python3 tools/api_floor.py --abi x86_64 android/build/outputs/apk/foss/release/*.apk
+          python3 tools/api_floor.py --abi x86_64 --min 26 android/build/outputs/apk/compat/release/*.apk
+
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container: debian:trixie
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+    steps:
+      - name: Install packages
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip python3 python3-numpy python3-pil python3-fonttools nodejs clang openjdk-21-jdk-headless
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.verify_ref || '' }}
+      - name: Show the checked out source
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git log -1 --format='%H %s'
+      - name: Install the Android SDK
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Quick checks (static checks, foss compile, unit tests)
+        id: quick
+        run: |
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+          sh tools/check.sh --quick
+      - name: Write the unit test report reader
+        if: ${{ !cancelled() }}
+        working-directory: /
+        run: |
+          cat > /tmp/test_failures.py <<'PY'
+          import pathlib
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = pathlib.Path(sys.argv[1])
+          cases = []
+          failed = []
+          skipped = []
+          for f in sorted(root.rglob("*.xml")):
+              try:
+                  tree = ET.parse(f)
+              except ET.ParseError:
+                  continue
+              for case in tree.iter("testcase"):
+                  name = case.get("classname", "") + "." + case.get("name", "")
+                  cases.append((float(case.get("time", "0") or 0), name, f))
+                  for kind in ("failure", "error"):
+                      for node in case.findall(kind):
+                          failed.append((name, kind, node.get("message", ""), node.text or "", f))
+                  if case.find("skipped") is not None:
+                      skipped.append(name)
+          print(f"{root}: {len(cases)} test cases, {len(failed)} failed, {len(skipped)} skipped")
+          for name in skipped:
+              print(f"SKIPPED {name}")
+          for name, kind, message, text, f in failed:
+              print(f"::error title=Unit test {kind}::{name}: {message[:300]}")
+              print(f"FAILED {name} ({kind}) in {f}")
+              print("\n".join(text.splitlines()[:80]))
+          for t, name, f in sorted(cases, reverse=True)[:15]:
+              print(f"SLOW {t:.3f}s {name}")
+          sys.exit(1 if failed else 0)
+          PY
+      - name: Compat unit tests
+        id: compat
+        if: ${{ !cancelled() && (steps.quick.outcome == 'success' || (inputs.diagnostic && steps.quick.outcome == 'failure')) }}
+        run: |
+          ./gradlew --stop || true
+          (cd pc && ./gradlew --stop) || true
+          pkill -9 -f GradleDaemon || true
+          pkill -9 -f KotlinCompileDaemon || true
+          ./gradlew :app:testCompatDebugUnitTest -q || ./gradlew :app:testCompatDebugUnitTest -q
+      - name: Lint of both builds
+        continue-on-error: true
+        if: ${{ !cancelled() && (steps.compat.outcome == 'success' || steps.compat.outcome == 'failure') }}
+        run: |
+          ./gradlew --stop || true
+          pkill -9 -f GradleDaemon || true
+          pkill -9 -f KotlinCompileDaemon || true
+          ./gradlew :app:lintFossDebug :app:lintCompatDebug -q || ./gradlew :app:lintFossDebug :app:lintCompatDebug -q
+      - name: Failed unit tests
+        if: ${{ !cancelled() }}
+        run: python3 /tmp/test_failures.py android/build/test-results
+      - name: Repeat the compat unit tests
+        if: ${{ !cancelled() && inputs.diagnostic && (steps.compat.outcome == 'success' || steps.compat.outcome == 'failure') }}
+        env:
+          REPEAT: ${{ inputs.repeat || '0' }}
+        run: |
+          mkdir -p build/test-repeats
+          cp -r android/build/test-results/testCompatDebugUnitTest build/test-repeats/run-0 2>/dev/null || true
+          status=0
+          i=1
+          while [ "$i" -le "$REPEAT" ]; do
+            ./gradlew :app:testCompatDebugUnitTest --rerun -q || status=1
+            cp -r android/build/test-results/testCompatDebugUnitTest "build/test-repeats/run-$i"
+            python3 /tmp/test_failures.py "build/test-repeats/run-$i" || true
+            i=$((i + 1))
+          done
+          python3 /tmp/test_failures.py build/test-repeats
+          exit $status
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ !cancelled() }}
+        with:
+          name: test-results
+          if-no-files-found: ignore
+          path: |
+            android/build/test-results
+            android/build/reports/tests
+            android/build/reports/lint-results-*.xml
+            build/test-repeats
+,
+              f'internal const val RELEASE_SIGNER = "{fingerprint}"',
+              source,
+          )
+          if count != 1:
+              raise SystemExit(f"Expected one RELEASE_SIGNER declaration, found {count}")
+          path.write_text(updated)
+          print(f"ReGlow legacy signing certificate: {fingerprint}")
+          PY
+          {
+            printf 'REGLOW_KEYSTORE_PATH=%s\n' "$key_path"
+            printf 'REGLOW_STORE_PASSWORD=%s\n' "$STORE_PASSWORD"
+            printf 'REGLOW_KEY_ALIAS=%s\n' "$KEY_ALIAS"
+            printf 'REGLOW_KEY_PASSWORD=%s\n' "$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+      - name: Install the Android SDK
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Prepare the source as F-Droid does
+        run: |
+          rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+      - name: Build Skia
+        run: tools/build_skia.sh
+      - name: Build the foss APK
+        run: ./gradlew -PrequireReleaseSigning=${{ github.event_name != 'pull_request' }} :app:assembleFossRelease --no-daemon
+      - name: Verify signed foss APKs and release certificate
+        if: ${{ github.event_name != 'pull_request' }}
+        run: python3 tools/apk_check.py android/build/outputs/apk/foss/release/*.apk
+      - name: Verify unsigned foss pull-request build
+        if: ${{ github.event_name == 'pull_request' }}
+        run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ github.event_name != 'pull_request' }}
+        with:
+          name: foss-apk
+          path: ${{ inputs.subdir || '.' }}/android/build/outputs/apk/foss/release/*.apk
+      - name: Check the lowest Android version the native libraries need
+        run: python3 tools/api_floor.py android/build/outputs/apk/foss/release/*.apk
+
+  compat-apk:
+    if: ${{ !inputs.diagnostic && github.event_name != 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    container: debian:trixie
+    defaults:
+      run:
+        working-directory: ${{ inputs.subdir || '.' }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+    steps:
+      - name: Install packages
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: recursive
+          path: ${{ inputs.subdir || '.' }}
+      - name: Configure ReGlow release signing
+        if: \${{ github.event_name != 'pull_request' }}
+        env:
+          LEGACY_KEY_COMMIT: 15a77d378e8d4cfb3c3f5907d525bb9554e9fb54
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REPOSITORY" != "nonlychin/ReGlow" ]; then
+            echo "::error::Legacy ReGlow signing is restricted to the upstream repository."
+            exit 1
+          fi
+          key_path="$RUNNER_TEMP/reglow-release.keystore"
+          properties_path="$RUNNER_TEMP/legacy-signing.properties"
+          git fetch --quiet --no-tags --depth=1 origin "$LEGACY_KEY_COMMIT"
+          git show "$LEGACY_KEY_COMMIT:reglow-release.keystore" > "$key_path"
+          git show "$LEGACY_KEY_COMMIT:signing.properties" > "$properties_path"
+          chmod 600 "$key_path" "$properties_path"
+          STORE_PASSWORD="$(sed -n 's/^storePassword=//p' "$properties_path" | head -n 1)"
+          KEY_ALIAS="$(sed -n 's/^keyAlias=//p' "$properties_path" | head -n 1)"
+          KEY_PASSWORD="$(sed -n 's/^keyPassword=//p' "$properties_path" | head -n 1)"
+          test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
+          keytool -list -storetype PKCS12 -keystore "$key_path" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          fingerprint="$(keytool -list -v -storetype PKCS12 -keystore "$key_path" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" 2>/dev/null | awk -F': ' '/SHA256:/{gsub(/:/, "", $2); print tolower($2); exit}')"
+          test "\${#fingerprint}" -eq 64 || { echo "::error::Could not read release signing certificate fingerprint"; exit 1; }
+          python3 - "$fingerprint" <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+          fingerprint = sys.argv[1]
+          path = Path("shared/kotlin/app/absentmotion/ui/home/UpdateSource.kt")
+          source = path.read_text()
+          updated, count = re.subn(
+              r'(?m)^internal const val RELEASE_SIGNER = "[0-9a-f]{64}"
+      - name: Install the Android SDK
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Prepare the source as F-Droid does
+        run: |
+          rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+      - name: Build Skia for Android 8
+        run: |
+          tools/build_skia.sh compat
+          tools/build_skia.sh compat32
+      - name: Build the compat APKs
+        run: ./gradlew -PrequireReleaseSigning=${{ github.event_name != 'pull_request' }} :app:assembleCompatRelease :app:assembleCompat32Release --no-daemon
+      - name: Verify signed compat APKs and release certificate
+        if: ${{ github.event_name != 'pull_request' }}
+        run: python3 tools/apk_check.py android/build/outputs/apk/compat/release/*.apk android/build/outputs/apk/compat32/release/*.apk
+      - name: Verify unsigned compat pull-request build
+        if: ${{ github.event_name == 'pull_request' }}
+        run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/compat/release/*.apk android/build/outputs/apk/compat32/release/*.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ github.event_name != 'pull_request' }}
+        with:
+          name: compat-apk
+          path: |
+            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/compat/release/*.apk
+            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/compat32/release/*.apk
+      - name: Check that the native libraries load on Android 8
+        run: |
+          python3 tools/api_floor.py --min 26 android/build/outputs/apk/compat/release/*.apk
+          python3 tools/api_floor.py --abi armeabi-v7a --min 26 android/build/outputs/apk/compat32/release/*.apk
+
+  x86_64-apk:
+    if: ${{ !inputs.diagnostic && github.event_name != 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    container: debian:trixie
+    defaults:
+      run:
+        working-directory: ${{ inputs.subdir || '.' }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+    steps:
+      - name: Install packages
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: recursive
+          path: ${{ inputs.subdir || '.' }}
+      - name: Configure ReGlow release signing
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.REGLOW_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.REGLOW_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.REGLOW_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.REGLOW_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64" || { echo "::error::Missing repository secret REGLOW_KEYSTORE_BASE64"; exit 1; }
+          test -n "$STORE_PASSWORD" || { echo "::error::Missing repository secret REGLOW_STORE_PASSWORD"; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "::error::Missing repository secret REGLOW_KEY_ALIAS"; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "::error::Missing repository secret REGLOW_KEY_PASSWORD"; exit 1; }
+          key_path="$RUNNER_TEMP/reglow-release.p12"
+          mkdir -p "$(dirname "$key_path")"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key_path"
+          chmod 600 "$key_path"
+          keytool -list -storetype PKCS12 -keystore "$key_path" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          {
+            printf 'REGLOW_KEYSTORE_PATH=%s\n' "$key_path"
+            printf 'REGLOW_STORE_PASSWORD=%s\n' "$STORE_PASSWORD"
+            printf 'REGLOW_KEY_ALIAS=%s\n' "$KEY_ALIAS"
+            printf 'REGLOW_KEY_PASSWORD=%s\n' "$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+      - name: Install the Android SDK
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Prepare the source as F-Droid does
+        run: |
+          rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+      - name: Build Skia for x86_64
+        run: |
+          tools/build_skia.sh x64
+          tools/build_skia.sh compat-x64
+      - name: Build the x86_64 APKs
+        run: |
+          ./gradlew -PrequireReleaseSigning=${{ github.event_name != 'pull_request' }} -PamAbi=x86_64 :app:assembleFossRelease :app:assembleCompatRelease --no-daemon
+          for apk in android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk; do mv "$apk" "${apk%-release*}-x86_64-release${apk##*-release}"; done
+      - name: Verify signed x86_64 APKs and release certificate
+        if: ${{ github.event_name != 'pull_request' }}
+        run: python3 tools/apk_check.py android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk
+      - name: Verify unsigned x86_64 pull-request build
+        if: ${{ github.event_name == 'pull_request' }}
+        run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ github.event_name != 'pull_request' }}
+        with:
+          name: x86_64-apk
+          path: |
+            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/foss/release/*.apk
+            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/compat/release/*.apk
+      - name: Check the lowest Android version the native libraries need
+        run: |
+          python3 tools/api_floor.py --abi x86_64 android/build/outputs/apk/foss/release/*.apk
+          python3 tools/api_floor.py --abi x86_64 --min 26 android/build/outputs/apk/compat/release/*.apk
+
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container: debian:trixie
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+    steps:
+      - name: Install packages
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip python3 python3-numpy python3-pil python3-fonttools nodejs clang openjdk-21-jdk-headless
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.verify_ref || '' }}
+      - name: Show the checked out source
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git log -1 --format='%H %s'
+      - name: Install the Android SDK
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Quick checks (static checks, foss compile, unit tests)
+        id: quick
+        run: |
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+          sh tools/check.sh --quick
+      - name: Write the unit test report reader
+        if: ${{ !cancelled() }}
+        working-directory: /
+        run: |
+          cat > /tmp/test_failures.py <<'PY'
+          import pathlib
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = pathlib.Path(sys.argv[1])
+          cases = []
+          failed = []
+          skipped = []
+          for f in sorted(root.rglob("*.xml")):
+              try:
+                  tree = ET.parse(f)
+              except ET.ParseError:
+                  continue
+              for case in tree.iter("testcase"):
+                  name = case.get("classname", "") + "." + case.get("name", "")
+                  cases.append((float(case.get("time", "0") or 0), name, f))
+                  for kind in ("failure", "error"):
+                      for node in case.findall(kind):
+                          failed.append((name, kind, node.get("message", ""), node.text or "", f))
+                  if case.find("skipped") is not None:
+                      skipped.append(name)
+          print(f"{root}: {len(cases)} test cases, {len(failed)} failed, {len(skipped)} skipped")
+          for name in skipped:
+              print(f"SKIPPED {name}")
+          for name, kind, message, text, f in failed:
+              print(f"::error title=Unit test {kind}::{name}: {message[:300]}")
+              print(f"FAILED {name} ({kind}) in {f}")
+              print("\n".join(text.splitlines()[:80]))
+          for t, name, f in sorted(cases, reverse=True)[:15]:
+              print(f"SLOW {t:.3f}s {name}")
+          sys.exit(1 if failed else 0)
+          PY
+      - name: Compat unit tests
+        id: compat
+        if: ${{ !cancelled() && (steps.quick.outcome == 'success' || (inputs.diagnostic && steps.quick.outcome == 'failure')) }}
+        run: |
+          ./gradlew --stop || true
+          (cd pc && ./gradlew --stop) || true
+          pkill -9 -f GradleDaemon || true
+          pkill -9 -f KotlinCompileDaemon || true
+          ./gradlew :app:testCompatDebugUnitTest -q || ./gradlew :app:testCompatDebugUnitTest -q
+      - name: Lint of both builds
+        continue-on-error: true
+        if: ${{ !cancelled() && (steps.compat.outcome == 'success' || steps.compat.outcome == 'failure') }}
+        run: |
+          ./gradlew --stop || true
+          pkill -9 -f GradleDaemon || true
+          pkill -9 -f KotlinCompileDaemon || true
+          ./gradlew :app:lintFossDebug :app:lintCompatDebug -q || ./gradlew :app:lintFossDebug :app:lintCompatDebug -q
+      - name: Failed unit tests
+        if: ${{ !cancelled() }}
+        run: python3 /tmp/test_failures.py android/build/test-results
+      - name: Repeat the compat unit tests
+        if: ${{ !cancelled() && inputs.diagnostic && (steps.compat.outcome == 'success' || steps.compat.outcome == 'failure') }}
+        env:
+          REPEAT: ${{ inputs.repeat || '0' }}
+        run: |
+          mkdir -p build/test-repeats
+          cp -r android/build/test-results/testCompatDebugUnitTest build/test-repeats/run-0 2>/dev/null || true
+          status=0
+          i=1
+          while [ "$i" -le "$REPEAT" ]; do
+            ./gradlew :app:testCompatDebugUnitTest --rerun -q || status=1
+            cp -r android/build/test-results/testCompatDebugUnitTest "build/test-repeats/run-$i"
+            python3 /tmp/test_failures.py "build/test-repeats/run-$i" || true
+            i=$((i + 1))
+          done
+          python3 /tmp/test_failures.py build/test-repeats
+          exit $status
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ !cancelled() }}
+        with:
+          name: test-results
+          if-no-files-found: ignore
+          path: |
+            android/build/test-results
+            android/build/reports/tests
+            android/build/reports/lint-results-*.xml
+            build/test-repeats
+,
+              f'internal const val RELEASE_SIGNER = "{fingerprint}"',
+              source,
+          )
+          if count != 1:
+              raise SystemExit(f"Expected one RELEASE_SIGNER declaration, found {count}")
+          path.write_text(updated)
+          print(f"ReGlow legacy signing certificate: {fingerprint}")
+          PY
+          {
+            printf 'REGLOW_KEYSTORE_PATH=%s\n' "$key_path"
+            printf 'REGLOW_STORE_PASSWORD=%s\n' "$STORE_PASSWORD"
+            printf 'REGLOW_KEY_ALIAS=%s\n' "$KEY_ALIAS"
+            printf 'REGLOW_KEY_PASSWORD=%s\n' "$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+      - name: Install the Android SDK
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Prepare the source as F-Droid does
+        run: |
+          rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+      - name: Build Skia for Android 8
+        run: |
+          tools/build_skia.sh compat
+          tools/build_skia.sh compat32
+      - name: Build the compat APKs
+        run: ./gradlew -PrequireReleaseSigning=${{ github.event_name != 'pull_request' }} :app:assembleCompatRelease :app:assembleCompat32Release --no-daemon
+      - name: Verify signed compat APKs and release certificate
+        if: ${{ github.event_name != 'pull_request' }}
+        run: python3 tools/apk_check.py android/build/outputs/apk/compat/release/*.apk android/build/outputs/apk/compat32/release/*.apk
+      - name: Verify unsigned compat pull-request build
+        if: ${{ github.event_name == 'pull_request' }}
+        run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/compat/release/*.apk android/build/outputs/apk/compat32/release/*.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ github.event_name != 'pull_request' }}
+        with:
+          name: compat-apk
+          path: |
+            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/compat/release/*.apk
+            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/compat32/release/*.apk
+      - name: Check that the native libraries load on Android 8
+        run: |
+          python3 tools/api_floor.py --min 26 android/build/outputs/apk/compat/release/*.apk
+          python3 tools/api_floor.py --abi armeabi-v7a --min 26 android/build/outputs/apk/compat32/release/*.apk
+
+  x86_64-apk:
+    if: ${{ !inputs.diagnostic && github.event_name != 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    container: debian:trixie
+    defaults:
+      run:
+        working-directory: ${{ inputs.subdir || '.' }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+    steps:
+      - name: Install packages
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: recursive
+          path: ${{ inputs.subdir || '.' }}
+      - name: Configure ReGlow release signing
+        if: \${{ github.event_name != 'pull_request' }}
+        env:
+          LEGACY_KEY_COMMIT: 15a77d378e8d4cfb3c3f5907d525bb9554e9fb54
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REPOSITORY" != "nonlychin/ReGlow" ]; then
+            echo "::error::Legacy ReGlow signing is restricted to the upstream repository."
+            exit 1
+          fi
+          key_path="$RUNNER_TEMP/reglow-release.keystore"
+          properties_path="$RUNNER_TEMP/legacy-signing.properties"
+          git fetch --quiet --no-tags --depth=1 origin "$LEGACY_KEY_COMMIT"
+          git show "$LEGACY_KEY_COMMIT:reglow-release.keystore" > "$key_path"
+          git show "$LEGACY_KEY_COMMIT:signing.properties" > "$properties_path"
+          chmod 600 "$key_path" "$properties_path"
+          STORE_PASSWORD="$(sed -n 's/^storePassword=//p' "$properties_path" | head -n 1)"
+          KEY_ALIAS="$(sed -n 's/^keyAlias=//p' "$properties_path" | head -n 1)"
+          KEY_PASSWORD="$(sed -n 's/^keyPassword=//p' "$properties_path" | head -n 1)"
+          test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
+          keytool -list -storetype PKCS12 -keystore "$key_path" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          fingerprint="$(keytool -list -v -storetype PKCS12 -keystore "$key_path" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" 2>/dev/null | awk -F': ' '/SHA256:/{gsub(/:/, "", $2); print tolower($2); exit}')"
+          test "\${#fingerprint}" -eq 64 || { echo "::error::Could not read release signing certificate fingerprint"; exit 1; }
+          python3 - "$fingerprint" <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+          fingerprint = sys.argv[1]
+          path = Path("shared/kotlin/app/absentmotion/ui/home/UpdateSource.kt")
+          source = path.read_text()
+          updated, count = re.subn(
+              r'(?m)^internal const val RELEASE_SIGNER = "[0-9a-f]{64}"
+      - name: Install the Android SDK
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Prepare the source as F-Droid does
+        run: |
+          rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+      - name: Build Skia for x86_64
+        run: |
+          tools/build_skia.sh x64
+          tools/build_skia.sh compat-x64
+      - name: Build the x86_64 APKs
+        run: |
+          ./gradlew -PrequireReleaseSigning=${{ github.event_name != 'pull_request' }} -PamAbi=x86_64 :app:assembleFossRelease :app:assembleCompatRelease --no-daemon
+          for apk in android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk; do mv "$apk" "${apk%-release*}-x86_64-release${apk##*-release}"; done
+      - name: Verify signed x86_64 APKs and release certificate
+        if: ${{ github.event_name != 'pull_request' }}
+        run: python3 tools/apk_check.py android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk
+      - name: Verify unsigned x86_64 pull-request build
+        if: ${{ github.event_name == 'pull_request' }}
+        run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ github.event_name != 'pull_request' }}
+        with:
+          name: x86_64-apk
+          path: |
+            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/foss/release/*.apk
+            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/compat/release/*.apk
+      - name: Check the lowest Android version the native libraries need
+        run: |
+          python3 tools/api_floor.py --abi x86_64 android/build/outputs/apk/foss/release/*.apk
+          python3 tools/api_floor.py --abi x86_64 --min 26 android/build/outputs/apk/compat/release/*.apk
+
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container: debian:trixie
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+    steps:
+      - name: Install packages
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip python3 python3-numpy python3-pil python3-fonttools nodejs clang openjdk-21-jdk-headless
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.verify_ref || '' }}
+      - name: Show the checked out source
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git log -1 --format='%H %s'
+      - name: Install the Android SDK
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Quick checks (static checks, foss compile, unit tests)
+        id: quick
+        run: |
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+          sh tools/check.sh --quick
+      - name: Write the unit test report reader
+        if: ${{ !cancelled() }}
+        working-directory: /
+        run: |
+          cat > /tmp/test_failures.py <<'PY'
+          import pathlib
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = pathlib.Path(sys.argv[1])
+          cases = []
+          failed = []
+          skipped = []
+          for f in sorted(root.rglob("*.xml")):
+              try:
+                  tree = ET.parse(f)
+              except ET.ParseError:
+                  continue
+              for case in tree.iter("testcase"):
+                  name = case.get("classname", "") + "." + case.get("name", "")
+                  cases.append((float(case.get("time", "0") or 0), name, f))
+                  for kind in ("failure", "error"):
+                      for node in case.findall(kind):
+                          failed.append((name, kind, node.get("message", ""), node.text or "", f))
+                  if case.find("skipped") is not None:
+                      skipped.append(name)
+          print(f"{root}: {len(cases)} test cases, {len(failed)} failed, {len(skipped)} skipped")
+          for name in skipped:
+              print(f"SKIPPED {name}")
+          for name, kind, message, text, f in failed:
+              print(f"::error title=Unit test {kind}::{name}: {message[:300]}")
+              print(f"FAILED {name} ({kind}) in {f}")
+              print("\n".join(text.splitlines()[:80]))
+          for t, name, f in sorted(cases, reverse=True)[:15]:
+              print(f"SLOW {t:.3f}s {name}")
+          sys.exit(1 if failed else 0)
+          PY
+      - name: Compat unit tests
+        id: compat
+        if: ${{ !cancelled() && (steps.quick.outcome == 'success' || (inputs.diagnostic && steps.quick.outcome == 'failure')) }}
+        run: |
+          ./gradlew --stop || true
+          (cd pc && ./gradlew --stop) || true
+          pkill -9 -f GradleDaemon || true
+          pkill -9 -f KotlinCompileDaemon || true
+          ./gradlew :app:testCompatDebugUnitTest -q || ./gradlew :app:testCompatDebugUnitTest -q
+      - name: Lint of both builds
+        continue-on-error: true
+        if: ${{ !cancelled() && (steps.compat.outcome == 'success' || steps.compat.outcome == 'failure') }}
+        run: |
+          ./gradlew --stop || true
+          pkill -9 -f GradleDaemon || true
+          pkill -9 -f KotlinCompileDaemon || true
+          ./gradlew :app:lintFossDebug :app:lintCompatDebug -q || ./gradlew :app:lintFossDebug :app:lintCompatDebug -q
+      - name: Failed unit tests
+        if: ${{ !cancelled() }}
+        run: python3 /tmp/test_failures.py android/build/test-results
+      - name: Repeat the compat unit tests
+        if: ${{ !cancelled() && inputs.diagnostic && (steps.compat.outcome == 'success' || steps.compat.outcome == 'failure') }}
+        env:
+          REPEAT: ${{ inputs.repeat || '0' }}
+        run: |
+          mkdir -p build/test-repeats
+          cp -r android/build/test-results/testCompatDebugUnitTest build/test-repeats/run-0 2>/dev/null || true
+          status=0
+          i=1
+          while [ "$i" -le "$REPEAT" ]; do
+            ./gradlew :app:testCompatDebugUnitTest --rerun -q || status=1
+            cp -r android/build/test-results/testCompatDebugUnitTest "build/test-repeats/run-$i"
+            python3 /tmp/test_failures.py "build/test-repeats/run-$i" || true
+            i=$((i + 1))
+          done
+          python3 /tmp/test_failures.py build/test-repeats
+          exit $status
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ !cancelled() }}
+        with:
+          name: test-results
+          if-no-files-found: ignore
+          path: |
+            android/build/test-results
+            android/build/reports/tests
+            android/build/reports/lint-results-*.xml
+            build/test-repeats
+,
+              f'internal const val RELEASE_SIGNER = "{fingerprint}"',
+              source,
+          )
+          if count != 1:
+              raise SystemExit(f"Expected one RELEASE_SIGNER declaration, found {count}")
+          path.write_text(updated)
+          print(f"ReGlow legacy signing certificate: {fingerprint}")
+          PY
           {
             printf 'REGLOW_KEYSTORE_PATH=%s\n' "$key_path"
             printf 'REGLOW_STORE_PASSWORD=%s\n' "$STORE_PASSWORD"
