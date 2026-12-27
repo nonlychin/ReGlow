@@ -1,3 +1,4 @@
+/.harness/
 build/
 .gradle/
 .gradle-user/
