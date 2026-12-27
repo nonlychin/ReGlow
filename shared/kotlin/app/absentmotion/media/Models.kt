@@ -63,12 +63,14 @@ class MeshSkin(
     val eyeBones: BooleanArray = eyeBoneFlags(bones),
     val fingerBones: BooleanArray = fingerBoneFlags(bones),
     val facialBones: BooleanArray = facialBoneFlags(bones),
+    val boneGroups: IntArray = IntArray(bones.size){ -1 },
 ) {
     fun ints(): IntArray = intArrayOf(bones.size, jointBones.size, joints.size / 4) +
         IntArray(bones.size) { if (it < hairBones.size && hairBones[it]) 1 else 0 } +
         IntArray(bones.size) { if (it < eyeBones.size && eyeBones[it]) 1 else 0 } +
         IntArray(bones.size) { if (it < fingerBones.size && fingerBones[it]) 1 else 0 } +
         IntArray(bones.size) { if (it < facialBones.size && facialBones[it]) 1 else 0 } +
+        IntArray(bones.size) { boneGroups[it] } +
         IntArray(bones.size) { bones[it].parent } +
         IntArray(bones.size) { bones[it].node } + jointBones + joints
 
@@ -240,7 +242,7 @@ private class MeshBuilder(val skinned: Boolean = false) {
             val s = 1f / radius
             MeshSkin(skeleton.bones, skeleton.locals, skeleton.jointBones, skeleton.inverseBinds,
                 floatArrayOf(s, 0f, 0f, 0f, 0f, -s, 0f, 0f, 0f, 0f, -s, 0f, -s * centre[0], -s * centre[1], -s * centre[2], 1f),
-                pick(bind, 3), pick(bindNormals, 3), pickedJoints, pick(weights, 4))
+                pick(bind, 3), pick(bindNormals, 3), pickedJoints, pick(weights, 4), skeleton.boneGroups))
         }
         return Mesh(p, pick(normals, 3), pick(uvs, 2), IntArray(used) { colors.data[keep[it]] }, triangles.array(), slots.array(), textures, twoSided,
             parts.array(), materials, skin)
@@ -915,7 +917,7 @@ private fun clustered(mesh: Mesh, cells: Int): Mesh {
         MeshSkin(s.bones, s.locals, s.jointBones, s.inverseBinds, s.normalise,
             FloatArray(n * 3) { (binds[outGroup.data[it / 3] * 3 + it % 3] / members[outGroup.data[it / 3]]).toFloat() },
             FloatArray(n * 3) { s.bindNormals[firsts.data[it / 3] * 3 + it % 3] },
-            IntArray(n * 4) { s.joints[firsts.data[it / 4] * 4 + it % 4] }, FloatArray(n * 4) { s.weights[firsts.data[it / 4] * 4 + it % 4] })
+            IntArray(n * 4) { s.joints[firsts.data[it / 4] * 4 + it % 4] }, FloatArray(n * 4) { s.weights[firsts.data[it / 4] * 4 + it % 4] }, s.boneGroups)
     }
     return Mesh(positions, normals, uvs, colors, triangles, slots.array(), mesh.textures, mesh.twoSided, parts.array(), mesh.materials, skin)
 }
