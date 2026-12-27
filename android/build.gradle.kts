@@ -57,16 +57,34 @@ android {
     }
 
     val signingFile = rootProject.file("signing.properties")
-    if (signingFile.isFile) {
-        val keys = Properties().apply { signingFile.inputStream().use { load(it) } }
+    val signingProperties = Properties().apply {
+        if (signingFile.isFile) signingFile.inputStream().use { load(it) }
+    }
+    val releaseStorePath = providers.environmentVariable("REGLOW_KEYSTORE_PATH").orNull
+        ?: signingProperties.getProperty("storeFile")
+    val releaseStorePassword = providers.environmentVariable("REGLOW_STORE_PASSWORD").orNull
+        ?: signingProperties.getProperty("storePassword")
+    val releaseKeyAlias = providers.environmentVariable("REGLOW_KEY_ALIAS").orNull
+        ?: signingProperties.getProperty("keyAlias")
+    val releaseKeyPassword = providers.environmentVariable("REGLOW_KEY_PASSWORD").orNull
+        ?: signingProperties.getProperty("keyPassword")
+        ?: releaseStorePassword
+    val releaseSigningConfigured = listOf(releaseStorePath, releaseStorePassword, releaseKeyAlias, releaseKeyPassword)
+        .all { !it.isNullOrBlank() }
+    val requireReleaseSigning = providers.gradleProperty("requireReleaseSigning").orNull?.toBooleanStrictOrNull() ?: false
+    if (requireReleaseSigning && !releaseSigningConfigured) {
+        throw GradleException("Release signing is required. Configure the ReGlow signing secrets or a complete local signing.properties file.")
+    }
+
+    if (releaseSigningConfigured) {
         signingConfigs.create("release") {
             enableV1Signing = false
             enableV2Signing = true
             enableV3Signing = true
-            storeFile = rootProject.file(keys.getProperty("storeFile"))
-            storePassword = keys.getProperty("storePassword")
-            keyAlias = keys.getProperty("keyAlias")
-            keyPassword = keys.getProperty("keyPassword")
+            storeFile = rootProject.file(requireNotNull(releaseStorePath))
+            storePassword = requireNotNull(releaseStorePassword)
+            keyAlias = requireNotNull(releaseKeyAlias)
+            keyPassword = requireNotNull(releaseKeyPassword)
         }
     }
 

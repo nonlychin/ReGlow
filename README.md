@@ -47,21 +47,23 @@ tools/build_skia.sh
 ./gradlew :app:assembleFossRelease
 ```
 
-The release APK is unsigned unless `signing.properties` exists (see `signing.properties.example`
-if present, otherwise `tools/sign_apk.sh`); sign it with `apksigner` before installing.
-Debug builds (`assembleFossDebug`) are signed with the standard debug key.
+The GitHub Actions workflow signs release APKs on trusted pushes and manual release builds
+using a dedicated ReGlow PKCS#12 release key stored only in repository Actions secrets.
+Pull-request checks may build unsigned APKs for validation, but they do not upload those APKs
+as release artifacts. See [docs/RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md) for the
+one-time secret setup. Local release builds can use an ignored `signing.properties` file.
+Debug builds (`assembleFossDebug`) use the standard debug key.
 
-GitHub Actions (`.github/workflows/build.yml`) runs the upstream `verify` job (static checks,
-unit tests, lint) and builds the foss arm64 APK artifact on every push to `main`.
+GitHub Actions runs static checks, unit tests, lint and release builds. Every published APK
+is checked against the pinned ReGlow release-certificate SHA-256 before it is uploaded.
 
 ## What ReGlow changes from AbsentMotion
 
 - App name, launcher icon, violet accent theme and all user-visible branding: **ReGlow**
   (app id `com.reglow.app`; exports are tagged ReGlow and land in `DCIM/ReGlow`, `Documents/ReGlow`).
 - No watermark (AbsentMotion already exports without one; ReGlow keeps that).
-- In-app updater points at `cezii-pixel/ReGlow` releases. It stays disabled until releases are
-  signed with a ReGlow release key and its fingerprint replaces `RELEASE_SIGNER` in
-  `shared/kotlin/app/absentmotion/ui/home/UpdateSource.kt`.
+- In-app updater points at `cezii-pixel/ReGlow` releases and trusts only APKs signed
+  with the pinned ReGlow release certificate in `UpdateSource.kt`.
 - The community library loads packs from the ReGlow-owned
   [`cezii-pixel/ReGlow-Community`](https://github.com/cezii-pixel/ReGlow-Community)
   repository (seeded empty for now; an optional Cloudflare Worker front is in `backend/`).

@@ -47,6 +47,30 @@ jobs:
         with:
           submodules: recursive
           path: ${{ inputs.subdir || '.' }}
+      - name: Configure ReGlow release signing
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.REGLOW_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.REGLOW_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.REGLOW_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.REGLOW_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64" || { echo "::error::Missing repository secret REGLOW_KEYSTORE_BASE64"; exit 1; }
+          test -n "$STORE_PASSWORD" || { echo "::error::Missing repository secret REGLOW_STORE_PASSWORD"; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "::error::Missing repository secret REGLOW_KEY_ALIAS"; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "::error::Missing repository secret REGLOW_KEY_PASSWORD"; exit 1; }
+          key_path="$RUNNER_TEMP/reglow-release.p12"
+          mkdir -p "$(dirname "$key_path")"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key_path"
+          chmod 600 "$key_path"
+          keytool -list -storetype PKCS12 -keystore "$key_path" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          {
+            printf 'REGLOW_KEYSTORE_PATH=%s\\n' "$key_path"
+            printf 'REGLOW_STORE_PASSWORD=%s\\n' "$STORE_PASSWORD"
+            printf 'REGLOW_KEY_ALIAS=%s\\n' "$KEY_ALIAS"
+            printf 'REGLOW_KEY_PASSWORD=%s\\n' "$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
       - name: Install the Android SDK
         run: |
           mkdir -p "$ANDROID_HOME/cmdline-tools"
@@ -66,10 +90,15 @@ jobs:
         run: |
           rm -f ./signing.properties ./reglow-release.keystore
       - name: Build the foss APK (unsigned)
-        run: ./gradlew :app:assembleFossRelease --no-daemon
-      - name: Check APK packaging (release)
+        run: ./gradlew -PrequireReleaseSigning=${{ github.event_name != 'pull_request' }} :app:assembleFossRelease --no-daemon
+      - name: Verify signed foss APKs and release certificate
+        if: ${{ github.event_name != 'pull_request' }}
+        run: python3 tools/apk_check.py android/build/outputs/apk/foss/release/*.apk
+      - name: Verify unsigned foss pull-request build
+        if: ${{ github.event_name == 'pull_request' }}
         run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ github.event_name != 'pull_request' }}
         with:
           name: foss-apk
           path: ${{ inputs.subdir || '.' }}/android/build/outputs/apk/foss/release/*.apk
@@ -98,6 +127,30 @@ jobs:
         with:
           submodules: recursive
           path: ${{ inputs.subdir || '.' }}
+      - name: Configure ReGlow release signing
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.REGLOW_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.REGLOW_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.REGLOW_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.REGLOW_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64" || { echo "::error::Missing repository secret REGLOW_KEYSTORE_BASE64"; exit 1; }
+          test -n "$STORE_PASSWORD" || { echo "::error::Missing repository secret REGLOW_STORE_PASSWORD"; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "::error::Missing repository secret REGLOW_KEY_ALIAS"; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "::error::Missing repository secret REGLOW_KEY_PASSWORD"; exit 1; }
+          key_path="$RUNNER_TEMP/reglow-release.p12"
+          mkdir -p "$(dirname "$key_path")"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key_path"
+          chmod 600 "$key_path"
+          keytool -list -storetype PKCS12 -keystore "$key_path" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          {
+            printf 'REGLOW_KEYSTORE_PATH=%s\\n' "$key_path"
+            printf 'REGLOW_STORE_PASSWORD=%s\\n' "$STORE_PASSWORD"
+            printf 'REGLOW_KEY_ALIAS=%s\\n' "$KEY_ALIAS"
+            printf 'REGLOW_KEY_PASSWORD=%s\\n' "$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
       - name: Install the Android SDK
         run: |
           mkdir -p "$ANDROID_HOME/cmdline-tools"
@@ -119,10 +172,15 @@ jobs:
           tools/build_skia.sh compat
           tools/build_skia.sh compat32
       - name: Build the compat APKs (unsigned)
-        run: ./gradlew :app:assembleCompatRelease :app:assembleCompat32Release --no-daemon
-      - name: Check APK packaging (release)
+        run: ./gradlew -PrequireReleaseSigning=${{ github.event_name != 'pull_request' }} :app:assembleCompatRelease :app:assembleCompat32Release --no-daemon
+      - name: Verify signed compat APKs and release certificate
+        if: ${{ github.event_name != 'pull_request' }}
+        run: python3 tools/apk_check.py android/build/outputs/apk/compat/release/*.apk android/build/outputs/apk/compat32/release/*.apk
+      - name: Verify unsigned compat pull-request build
+        if: ${{ github.event_name == 'pull_request' }}
         run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/compat/release/*.apk android/build/outputs/apk/compat32/release/*.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ github.event_name != 'pull_request' }}
         with:
           name: compat-apk
           path: |
@@ -155,6 +213,30 @@ jobs:
         with:
           submodules: recursive
           path: ${{ inputs.subdir || '.' }}
+      - name: Configure ReGlow release signing
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.REGLOW_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.REGLOW_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.REGLOW_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.REGLOW_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64" || { echo "::error::Missing repository secret REGLOW_KEYSTORE_BASE64"; exit 1; }
+          test -n "$STORE_PASSWORD" || { echo "::error::Missing repository secret REGLOW_STORE_PASSWORD"; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "::error::Missing repository secret REGLOW_KEY_ALIAS"; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "::error::Missing repository secret REGLOW_KEY_PASSWORD"; exit 1; }
+          key_path="$RUNNER_TEMP/reglow-release.p12"
+          mkdir -p "$(dirname "$key_path")"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key_path"
+          chmod 600 "$key_path"
+          keytool -list -storetype PKCS12 -keystore "$key_path" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          {
+            printf 'REGLOW_KEYSTORE_PATH=%s\\n' "$key_path"
+            printf 'REGLOW_STORE_PASSWORD=%s\\n' "$STORE_PASSWORD"
+            printf 'REGLOW_KEY_ALIAS=%s\\n' "$KEY_ALIAS"
+            printf 'REGLOW_KEY_PASSWORD=%s\\n' "$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
       - name: Install the Android SDK
         run: |
           mkdir -p "$ANDROID_HOME/cmdline-tools"
@@ -177,11 +259,16 @@ jobs:
           tools/build_skia.sh compat-x64
       - name: Build the x86_64 APKs (unsigned)
         run: |
-          ./gradlew -PamAbi=x86_64 :app:assembleFossRelease :app:assembleCompatRelease --no-daemon
+          ./gradlew -PrequireReleaseSigning=${{ github.event_name != 'pull_request' }} -PamAbi=x86_64 :app:assembleFossRelease :app:assembleCompatRelease --no-daemon
           for apk in android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk; do mv "$apk" "${apk%-release*}-x86_64-release${apk##*-release}"; done
-      - name: Check APK packaging (release)
+      - name: Verify signed x86_64 APKs and release certificate
+        if: ${{ github.event_name != 'pull_request' }}
+        run: python3 tools/apk_check.py android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk
+      - name: Verify unsigned x86_64 pull-request build
+        if: ${{ github.event_name == 'pull_request' }}
         run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ github.event_name != 'pull_request' }}
         with:
           name: x86_64-apk
           path: |
