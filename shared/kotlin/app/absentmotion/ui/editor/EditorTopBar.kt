@@ -174,8 +174,13 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
             }
             key(layer?.id) {
                 val id = layer?.id
-                NameField(state, layer?.shownName() ?: state.scene.title, Modifier.weight(1f).fillMaxHeight().enterFade(), clearable = layer?.label?.isNotBlank() == true, end = place == BarPlace.Project) { name ->
-                    if (id == null) state.rename(name) else state.renameLayer(id, name)
+                Box(
+                    Modifier.weight(1f).fillMaxHeight().padding(vertical = 7.dp, horizontal = 4.dp).clip(RoundedCornerShape(10.dp)).background(Am.Field).enterFade(),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    NameField(state, layer?.shownName() ?: state.scene.title, Modifier.fillMaxWidth().fillMaxHeight(), clearable = layer?.label?.isNotBlank() == true, end = place == BarPlace.Project) { name ->
+                        if (id == null) state.rename(name) else state.renameLayer(id, name)
+                    }
                 }
             }
         }

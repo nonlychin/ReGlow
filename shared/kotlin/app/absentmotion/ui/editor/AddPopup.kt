@@ -106,10 +106,10 @@ fun AddButton(state: EditorState, modifier: Modifier = Modifier) {
     val press = remember { MutableInteractionSource() }
     Box(modifier.size(73.dp).tutorialGuard().clickable(interactionSource = press, indication = null) { state.addOpen = true }, contentAlignment = Alignment.Center) {
         Box(
-            Modifier.size(47.dp).pressScale(press).shadow(4.dp, CircleShape).background(Disc, CircleShape).border(1.8.dp, Am.Accent, CircleShape),
+            Modifier.size(52.dp).pressScale(press).shadow(6.dp, RoundedCornerShape(16.dp)).background(Am.Accent, RoundedCornerShape(16.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(ChromeIcons.Plus, stringResource(R.string.add_layer), Modifier.size(24.dp), tint = Am.Accent)
+            Icon(ChromeIcons.Plus, stringResource(R.string.add_layer), Modifier.size(26.dp), tint = Am.OnAccent)
         }
         HoldName(stringResource(R.string.add_layer))
     }

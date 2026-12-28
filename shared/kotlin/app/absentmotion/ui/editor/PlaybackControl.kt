@@ -45,6 +45,7 @@ internal fun PlaybackControl(state: EditorState, modifier: Modifier = Modifier, 
         }
     } else Modifier
     Box(modifier.then(secondary)) {
+        Box(Modifier.align(Alignment.Center).size(38.dp).background(if (active) Am.Accent else Am.Button, CircleShape))
         BarButton(
             if (active) ChromeIcons.Pause else if (settings.loopingPlay) ChromeIcons.PlayRepeat else ChromeIcons.Play,
             stringResource(if (active) R.string.play_pause else R.string.play_play), Modifier.fillMaxSize(),
