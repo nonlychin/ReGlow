@@ -400,7 +400,11 @@ internal fun PreviewCopyRows(settings: AppSettings) {
 
 @Composable
 internal fun PlaybackAdvancedRows(settings: AppSettings) {
-    SwitchRow(stringResource(R.string.settings_model_detail), settings.highDetailModels, enabled = true) { settings.highDetailModels = it }
+    ChoicesBlock(R.string.settings_model_detail) {
+        Choices(listOf(R.string.settings_model_detail_standard, R.string.settings_model_detail_high, R.string.settings_model_detail_ultra), settings.modelDetailLevel) {
+            settings.modelDetailLevel = it
+        }
+    }
     Text(stringResource(R.string.settings_model_detail_note, triangles(MODEL_HIGH_DETAIL_BUDGET), triangles(MODEL_TRIANGLE_BUDGET)), Modifier.padding(horizontal = 10.dp),
         color = Am.HomeMid, fontSize = 12.sp, lineHeight = 16.sp)
     Divider(10.dp)

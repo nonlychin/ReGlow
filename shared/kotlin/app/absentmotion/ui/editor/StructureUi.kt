@@ -159,16 +159,18 @@ internal fun rememberObjectImport(state: EditorState): ObjectImport {
         }
     }
     asking?.let { count ->
-        val simplified = stringResource(R.string.model_simplified, "$count", "$MODEL_HIGH_DETAIL_BUDGET")
+        val target = if (count > app.absentmotion.media.MODEL_HIGH_DETAIL_BUDGET) 2 else 1
+        val chosen = app.absentmotion.media.ModelDetail.budgetFor(target)
+        val simplified = stringResource(R.string.model_simplified, "$count", "$chosen")
         AppDialog(
             onDismissRequest = { asking = null }, title = { Text(stringResource(R.string.model_detail_ask_title)) },
             text = { Text(stringResource(R.string.model_detail_ask_body, triangles(count), triangles(MODEL_TRIANGLE_BUDGET), triangles(MODEL_HIGH_DETAIL_BUDGET))) },
             dismissButton = { DialogPill(stringResource(R.string.model_detail_keep, triangles(MODEL_TRIANGLE_BUDGET)), primary = false, editor = true) { asking = null } },
             confirmButton = {
-                DialogPill(stringResource(R.string.model_detail_allow, triangles(MODEL_HIGH_DETAIL_BUDGET))) {
+                DialogPill(stringResource(R.string.model_detail_allow, triangles(chosen))) {
                     asking = null
-                    state.settings.highDetailModels = true
-                    if (count > MODEL_HIGH_DETAIL_BUDGET) Toast.makeText(context, simplified, Toast.LENGTH_LONG).show()
+                    state.settings.modelDetailLevel = target
+                    if (count > chosen) Toast.makeText(context, simplified, Toast.LENGTH_LONG).show()
                 }
             },
             containerColor = Am.Field, titleContentColor = Am.OnDark, textContentColor = Am.OnDark,

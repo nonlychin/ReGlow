@@ -2358,6 +2358,9 @@
     <string name="model_choose_file">Pilih file .obj, .glb, atau .gltf, beserta .mtl, .bin, dan gambarnya jika ada</string>
     <string name="model_simplified">Model ini memiliki %1$s segitiga, jadi ditampilkan disederhanakan hingga maksimal %2$s</string>
     <string name="settings_model_detail">Model 3D lebih detail</string>
+    <string name="settings_model_detail_standard">Standar</string>
+    <string name="settings_model_detail_high">Tinggi</string>
+    <string name="settings_model_detail_ultra">Ultra</string>
     <string name="settings_model_detail_note">Tampilkan model 3D hingga %1$s segitiga, bukan %2$s. Pengeditan bisa lebih lambat.</string>
     <string name="model_detail_ask_title">Tampilkan model ini dengan lebih detail?</string>
     <string name="model_detail_ask_body">Model ini memiliki %1$s segitiga, jadi ditampilkan disederhanakan hingga maksimal %2$s. Izinkan hingga %3$s segitiga untuk model 3D? Pengeditan bisa lebih lambat. Anda dapat mengubahnya nanti di Pengaturan.</string>

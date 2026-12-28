@@ -2380,6 +2380,9 @@
     <string name="model_choose_file">Pumili ng .obj, .glb o .gltf na file, kasama ang .mtl, .bin at mga larawan kung mayroon</string>
     <string name="model_simplified">May %1$s triangle ang model na ito, kaya ipinapakita itong pinasimple hanggang %2$s</string>
     <string name="settings_model_detail">Mas detalyadong 3D model</string>
+    <string name="settings_model_detail_standard">Standard</string>
+    <string name="settings_model_detail_high">Mataas</string>
+    <string name="settings_model_detail_ultra">Ultra</string>
     <string name="settings_model_detail_note">Ipakita ang mga 3D model nang hanggang %1$s triangle sa halip na %2$s. Maaaring bumagal ang pag-edit.</string>
     <string name="model_detail_ask_title">Ipakita ang model na ito nang mas detalyado?</string>
     <string name="model_detail_ask_body">May %1$s triangle ang model na ito, kaya ipinapakita itong pinasimple hanggang %2$s. Payagan ang hanggang %3$s triangle para sa mga 3D model? Maaaring bumagal ang pag-edit. Mapapalitan mo ito mamaya sa Mga setting.</string>

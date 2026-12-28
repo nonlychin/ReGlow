@@ -83,16 +83,28 @@ fun boneProperty(node: Int, axis: Int): String = "bone.$node." + "xyz"[axis]
 
 const val MODEL_TRIANGLE_BUDGET = 50_000
 const val MODEL_HIGH_DETAIL_BUDGET = 100_000
+const val MODEL_ULTRA_DETAIL_BUDGET = 300_000
 
 fun triangles(count: Int): String = java.text.NumberFormat.getIntegerInstance().format(count)
 
 object ModelDetail {
     val budget = MutableStateFlow(MODEL_TRIANGLE_BUDGET)
     val high: Boolean get() = budget.value > MODEL_TRIANGLE_BUDGET
+    val ultra: Boolean get() = budget.value >= MODEL_ULTRA_DETAIL_BUDGET
+    val level: Int get() = when {
+        budget.value >= MODEL_ULTRA_DETAIL_BUDGET -> 2
+        budget.value > MODEL_TRIANGLE_BUDGET -> 1
+        else -> 0
+    }
+    fun budgetFor(level: Int): Int = when (level) {
+        2 -> MODEL_ULTRA_DETAIL_BUDGET
+        1 -> MODEL_HIGH_DETAIL_BUDGET
+        else -> MODEL_TRIANGLE_BUDGET
+    }
 }
 
-internal const val MODEL_WORK_LIMIT = 16_000_000L
-private const val MODEL_BYTES_PER_WORK = 96L
+internal const val MODEL_WORK_LIMIT = 48_000_000L
+private const val MODEL_BYTES_PER_WORK = 64L
 private const val MODEL_MIN_WORK = 1_000_000L
 private const val MODEL_MIN_BYTES = 16L shl 20
 

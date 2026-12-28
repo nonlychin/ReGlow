@@ -2380,6 +2380,9 @@
     <string name="model_choose_file">Kies een .obj-, .glb- of .gltf-bestand, met de bijbehorende .mtl, .bin en afbeeldingen als die er zijn</string>
     <string name="model_simplified">Dit model heeft %1$s driehoeken en wordt daarom vereenvoudigd getoond met maximaal %2$s</string>
     <string name="settings_model_detail">Gedetailleerde 3D-modellen</string>
+    <string name="settings_model_detail_standard">Standaard</string>
+    <string name="settings_model_detail_high">Hoog</string>
+    <string name="settings_model_detail_ultra">Ultra</string>
     <string name="settings_model_detail_note">3D-modellen tonen met maximaal %1$s driehoeken in plaats van %2$s. Bewerken kan trager zijn.</string>
     <string name="model_detail_ask_title">Dit model gedetailleerder tonen?</string>
     <string name="model_detail_ask_body">Dit model heeft %1$s driehoeken en wordt daarom vereenvoudigd getoond met maximaal %2$s. Tot %3$s driehoeken toestaan voor 3D-modellen? Bewerken kan trager zijn. Je kunt dit later wijzigen in Instellingen.</string>

@@ -2434,6 +2434,9 @@
     <string name="model_choose_file">Выберите файл .obj, .glb или .gltf вместе с .mtl, .bin и изображениями, если они есть</string>
     <string name="model_simplified">В этой модели %1$s треугольников, поэтому она показана упрощённо — до %2$s</string>
     <string name="settings_model_detail">Детализированные 3D-модели</string>
+    <string name="settings_model_detail_standard">Стандарт</string>
+    <string name="settings_model_detail_high">Высокое</string>
+    <string name="settings_model_detail_ultra">Ультра</string>
     <string name="settings_model_detail_note">Показывать 3D-модели до %1$s треугольников вместо %2$s. Редактирование может стать медленнее.</string>
     <string name="model_detail_ask_title">Показать эту модель детальнее?</string>
     <string name="model_detail_ask_body">В этой модели %1$s треугольников, поэтому она показана упрощённо — до %2$s. Разрешить до %3$s треугольников для 3D-моделей? Редактирование может стать медленнее. Это можно изменить позже в настройках.</string>

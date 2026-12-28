@@ -2407,6 +2407,9 @@
     <string name="model_choose_file">Choisissez un fichier .obj, .glb ou .gltf, avec ses fichiers .mtl, .bin et images s’il en possède</string>
     <string name="model_simplified">Ce modèle contient %1$s triangles ; son affichage est simplifié à %2$s triangles au maximum</string>
     <string name="settings_model_detail">Modèles 3D plus détaillés</string>
+    <string name="settings_model_detail_standard">Standard</string>
+    <string name="settings_model_detail_high">Élevé</string>
+    <string name="settings_model_detail_ultra">Ultra</string>
     <string name="settings_model_detail_note">Afficher les modèles 3D avec jusqu’à %1$s triangles au lieu de %2$s. L’édition peut être plus lente.</string>
     <string name="model_detail_ask_title">Afficher ce modèle avec plus de détails ?</string>
     <string name="model_detail_ask_body">Ce modèle contient %1$s triangles ; son affichage est simplifié à %2$s triangles au maximum. Autoriser jusqu’à %3$s triangles pour les modèles 3D ? L’édition peut être plus lente. Vous pourrez le modifier plus tard dans les Paramètres.</string>

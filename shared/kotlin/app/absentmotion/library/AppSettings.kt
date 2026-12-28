@@ -283,14 +283,22 @@ class AppSettings(private val context: Context) {
         get() = backgroundPreviewState ?: !lighterPreview
         set(value) { backgroundPreviewState = value; prefs.edit().putBoolean("backgroundPreview", value).apply() }
 
-    private var highDetailModelsState by mutableStateOf(prefs.getBoolean("highDetailModels", false).also(::useModelDetail))
+    private var modelDetailLevelState by mutableStateOf(prefs.getInt("modelDetailLevel", if (prefs.getBoolean("highDetailModels", false)) 1 else 0).also(::useModelDetail))
+
+    var modelDetailLevel: Int
+        get() = modelDetailLevelState
+        set(value) {
+            modelDetailLevelState = value
+            useModelDetail(value)
+            prefs.edit().putInt("modelDetailLevel", value).putBoolean("highDetailModels", value >= 1).apply()
+        }
 
     var highDetailModels: Boolean
-        get() = highDetailModelsState
-        set(value) { highDetailModelsState = value; useModelDetail(value); prefs.edit().putBoolean("highDetailModels", value).apply() }
+        get() = modelDetailLevelState >= 1
+        set(value) { modelDetailLevel = if (value) 1 else 0 }
 
-    private fun useModelDetail(high: Boolean) {
-        app.absentmotion.media.ModelDetail.budget.value = if (high) app.absentmotion.media.MODEL_HIGH_DETAIL_BUDGET else app.absentmotion.media.MODEL_TRIANGLE_BUDGET
+    private fun useModelDetail(level: Int) {
+        app.absentmotion.media.ModelDetail.budget.value = app.absentmotion.media.ModelDetail.budgetFor(level)
     }
 
 
