@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -93,13 +94,28 @@ internal fun PosePanel(state: EditorState, layer: Layer, modifier: Modifier = Mo
         if (deskLayout) {
             Text(stringResource(R.string.model_bones), color = Am.Caption, fontSize = 12.sp)
             val depth = remember(bones) { IntArray(bones.size).also { d -> bones.forEachIndexed { i, b -> if (b.parent in 0 until i) d[i] = d[b.parent] + 1 } } }
-            bones.forEachIndexed { i, b ->
-                val on = i == chosen
-                Row(Modifier.fillMaxWidth().height(30.dp).clip(PanelShape).background(if (on) PanelDark else Am.Panel).clickable { chosen = i }
-                    .padding(start = (8 + 16 * depth[i].coerceAtMost(12)).dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    PanelIcon(PanelIcons.Bone, if (on) Am.Accent else Am.Caption, size = 14.dp)
-                    Text(b.name.ifEmpty { stringResource(R.string.model_bone_number, "${i + 1}") }, Modifier.padding(start = 7.dp), color = if (on) Am.Accent else Am.OnDark,
-                        fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val category = remember(bones) { bones.map { boneCategory(it.name) } }
+            var expanded = remember { mutableStateOf(-1) }
+            val groups = category.distinct()
+            groups.forEachIndexed { gi, group ->
+                val groupBones = bones.indices.filter { category[it] == group }
+                val header = group
+                Row(Modifier.fillMaxWidth().height(26.dp).padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(header, color = Am.Accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Spacer(Modifier.weight(1f))
+                    Text(if (expanded.value == gi) "−" else "+", color = Am.OnDarkDim, fontSize = 12.sp)
+                }
+                if (expanded.value == gi) {
+                    groupBones.forEach { i ->
+                        val b = bones[i]
+                        val on = i == chosen
+                        Row(Modifier.fillMaxWidth().height(30.dp).clip(PanelShape).background(if (on) PanelDark else Am.Panel).clickable { chosen = i }
+                            .padding(start = (8 + 16 * depth[i].coerceAtMost(12)).dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            PanelIcon(PanelIcons.Bone, if (on) Am.Accent else Am.Caption, size = 14.dp)
+                            Text(b.name.ifEmpty { stringResource(R.string.model_bone_number, "${i + 1}") }, Modifier.padding(start = 7.dp), color = if (on) Am.Accent else Am.OnDark,
+                                fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
                 }
             }
         } else FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {

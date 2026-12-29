@@ -81,6 +81,23 @@ private class Skeleton(val bones: List<ModelBone>, val locals: FloatArray, val j
 
 fun boneProperty(node: Int, axis: Int): String = "bone.$node." + "xyz"[axis]
 
+fun boneCategory(name: String): String {
+    val lower = name.lowercase()
+    return when {
+        lower.contains("hair") || lower.contains("rambut") -> "Hair"
+        lower.contains("eye") || lower.contains("mata") || lower.contains("lid") || lower.contains("brow") -> "Eyes"
+        lower.contains("finger") || lower.contains("thumb") || lower.contains("index") || lower.contains("middle") || lower.contains("ring") || lower.contains("pinky") || lower.contains("jari") -> "Fingers"
+        lower.contains("facial") || lower.contains("face") || lower.contains("jaw") || lower.contains("mouth") || lower.contains("cheek") || lower.contains("chin") || lower.contains("lip") || lower.contains("wajah") -> "Facial"
+        lower.contains("head") || lower.contains("skull") || lower.contains("neck") || lower.contains("kepala") -> "Head"
+        lower.contains("spine") || lower.contains("chest") || lower.contains("torso") || lower.contains("pelvis") || lower.contains("hip") || lower.contains("badan") -> "Torso"
+        lower.contains("arm") || lower.contains("shoulder") || lower.contains("elbow") || lower.contains("lengan") -> if (lower.contains("left") || lower.contains("kiri")) "Arm Left" else if (lower.contains("right") || lower.contains("kanan")) "Arm Right" else "Arm"
+        lower.contains("hand") || lower.contains("wrist") || lower.contains("tangan") -> if (lower.contains("left") || lower.contains("kiri")) "Hand Left" else if (lower.contains("right") || lower.contains("kanan")) "Hand Right" else "Hand"
+        lower.contains("leg") || lower.contains("thigh") || lower.contains("knee") || lower.contains("kaki") -> if (lower.contains("left") || lower.contains("kiri")) "Leg Left" else if (lower.contains("right") || lower.contains("kanan")) "Leg Right" else "Leg"
+        lower.contains("foot") || lower.contains("ankle") || lower.contains("toe") -> if (lower.contains("left") || lower.contains("kiri")) "Foot Left" else if (lower.contains("right") || lower.contains("kanan")) "Foot Right" else "Foot"
+        else -> "Other"
+    }
+}
+
 const val MODEL_TRIANGLE_BUDGET = 50_000
 const val MODEL_HIGH_DETAIL_BUDGET = 100_000
 const val MODEL_ULTRA_DETAIL_BUDGET = 300_000
