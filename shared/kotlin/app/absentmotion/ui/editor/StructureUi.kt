@@ -304,6 +304,12 @@ private suspend fun importModel(context: Context, state: EditorState, picked: Li
         } catch (_: ModelTooLarge) {
             folder.deleteRecursively()
             context.getString(R.string.model_too_large) to 0
+        } catch (e: IllegalArgumentException) {
+            folder.deleteRecursively()
+            val msg = e.message.orEmpty()
+            if (msg.contains("too complex", ignoreCase = true)) context.getString(R.string.model_err_too_complex) to 0
+            else if (msg.contains("no triangles", ignoreCase = true)) context.getString(R.string.model_err_no_triangles) to 0
+            else context.getString(R.string.model_unreadable, msg) to 0
         } catch (e: Exception) {
             folder.deleteRecursively()
             context.getString(R.string.model_unreadable, e.message.orEmpty()) to 0
