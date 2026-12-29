@@ -862,7 +862,7 @@ fun decimated(mesh: Mesh, budget: Int): Mesh {
     return best ?: clustered(mesh, 4)
 }
 
-private const val UV_CELLS = 512
+private const val UV_CELLS = 4096
 
 private fun clustered(mesh: Mesh, cells: Int): Mesh {
     val p = mesh.positions
@@ -899,12 +899,12 @@ private fun clustered(mesh: Mesh, cells: Int): Mesh {
     val firsts = Ints()
     val sums = ArrayList<DoubleArray>()
     val triangles = IntArray(corners.size)
-    fun quantised(v: Float) = (kotlin.math.floor(v.toDouble() * UV_CELLS).toLong() and 0xffff)
+    fun quantised(v: Float) = (kotlin.math.floor(v.toDouble() * UV_CELLS).toLong() and 0xfffff)
     for (k in 0 until corners.size) {
         val v = corners.data[k]
-        val key = (group[v].toLong() shl 40) or (((slots.data[k / 3] + 1).toLong() and 0xff) shl 32) or
-            (quantised(mesh.uvs[v * 2]) shl 16) or quantised(mesh.uvs[v * 2 + 1])
-        val out = output.getOrPut(key to facing(v) + 125 * (parts.data[k / 3] + 1)) { outGroup.add(group[v]); firsts.add(v); sums.add(DoubleArray(10)); sums.size - 1 }
+        val key = (group[v].toLong() shl 44) or (((slots.data[k / 3] + 1).toLong() and 0xff) shl 36) or
+            (quantised(mesh.uvs[v * 2]) shl 20) or quantised(mesh.uvs[v * 2 + 1])
+        val out = output.getOrPut(key to facing(v) + 125 * (parts.data[k / 3] + 1)) { outGroup.add(group[v]); firsts.add(v); sums.add(DoubleArray(13)); sums.size - 1 }
         triangles[k] = out
         val s = sums[out]
         for (i in 0..2) s[i] += mesh.normals[v * 3 + i].toDouble()
@@ -912,9 +912,10 @@ private fun clustered(mesh: Mesh, cells: Int): Mesh {
         val colour = mesh.colors[v]
         for (i in 0..3) s[5 + i] += ((colour ushr (24 - 8 * i)) and 0xff).toDouble()
         s[9] += 1.0
+        s[10] += mesh.positions[v * 3].toDouble(); s[11] += mesh.positions[v * 3 + 1].toDouble(); s[12] += mesh.positions[v * 3 + 2].toDouble()
     }
     val n = sums.size
-    val positions = FloatArray(n * 3) { centres[outGroup.data[it / 3] * 3 + it % 3].toFloat() / members[outGroup.data[it / 3]] }
+    val positions = FloatArray(n * 3) { (sums[it / 3][10 + it % 3] / sums[it / 3][9]).toFloat() }
     val normals = FloatArray(n * 3)
     for (o in 0 until n) {
         val s = sums[o]
