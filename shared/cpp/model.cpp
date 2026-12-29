@@ -3,8 +3,10 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <future>
 #include <iterator>
 #include <map>
+#include <thread>
 #include <type_traits>
 
 #include "include/core/SkCanvas.h"
@@ -459,25 +461,36 @@ Shape Posed(const Model& m, const Layer& l, float t, double timeMs) {
     shape.posed = m.positions;
     shape.turned = m.normals;
     const size_t count = m.positions.size() / 3;
-    for (size_t v = 0; v < count; v++) {
-        float k[16] = {};
-        bool any = false;
-        for (int i = 0; i < 4; i++) {
-            const int joint = s.joints[v * 4 + i];
-            const float w = s.weights[v * 4 + i];
-            if (joint < 0 || !(w > 0)) continue;
-            any = true;
-            const float* from = joints[(size_t)joint].data();
-            for (int e = 0; e < 16; e++) k[e] += from[e] * w;
-        }
-        if (!any) continue;
-        const float* b = &s.bind[v * 3];
-        const float* n = &s.bindNormals[v * 3];
-        for (int r = 0; r < 3; r++) {
-            shape.posed[v * 3 + r] = k[r] * b[0] + k[4 + r] * b[1] + k[8 + r] * b[2] + k[12 + r];
-            shape.turned[v * 3 + r] = k[r] * n[0] + k[4 + r] * n[1] + k[8 + r] * n[2];
-        }
+    const unsigned threads = std::max(1u, std::thread::hardware_concurrency());
+    const size_t chunk = (count + threads - 1) / threads;
+    std::vector<std::future<void>> futures;
+    for (unsigned t = 0; t < threads; t++) {
+        const size_t start = t * chunk;
+        if (start >= count) break;
+        const size_t end = std::min(start + chunk, count);
+        futures.push_back(std::async(std::launch::async, [&shape, &s, &joints, start, end]() {
+            for (size_t v = start; v < end; v++) {
+                float k[16] = {};
+                bool any = false;
+                for (int i = 0; i < 4; i++) {
+                    const int joint = s.joints[v * 4 + i];
+                    const float w = s.weights[v * 4 + i];
+                    if (joint < 0 || !(w > 0)) continue;
+                    any = true;
+                    const float* from = joints[(size_t)joint].data();
+                    for (int e = 0; e < 16; e++) k[e] += from[e] * w;
+                }
+                if (!any) continue;
+                const float* b = &s.bind[v * 3];
+                const float* n = &s.bindNormals[v * 3];
+                for (int r = 0; r < 3; r++) {
+                    shape.posed[v * 3 + r] = k[r] * b[0] + k[4 + r] * b[1] + k[8 + r] * b[2] + k[12 + r];
+                    shape.turned[v * 3 + r] = k[r] * n[0] + k[4 + r] * n[1] + k[8 + r] * n[2];
+                }
+            }
+        }));
     }
+    for (auto& f : futures) f.get();
     return shape;
 }
 
@@ -671,7 +684,7 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
         const float facing = length > 0 ? SkV3{n.x, n.y, n.z}.dot(light) / length * (back ? -1.0f : 1.0f) : 0.0f;
         const float k = std::clamp(ambient + intensity * std::max(facing, 0.0f), 0.0f, 4.0f);
         const uint32_t c = tint == 0xffffffff ? baseColor : Tinted(baseColor, tint);
-        const uint8_t cr = (c >> 16) & 0xff, cg = (c >> 8) & 0xff, cb = c & 0xff;
+        const uint8_t cg = (c >> 8) & 0xff, cb = c & 0xff;
         SkV3 illumination{k, k, k};
         if (lights.count) {
             const SkV4 wn = worldTurn.map(norm.x, norm.y, norm.z, 0);
