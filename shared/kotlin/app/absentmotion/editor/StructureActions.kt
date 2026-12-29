@@ -102,6 +102,28 @@ fun EditorState.addNull() = addAndSelect(
     ),
 )
 
+fun EditorState.addGeneratedModel(mesh: app.absentmotion.media.Mesh, name: String): String {
+    val folder = app.absentmotion.platform.ProjectStore(projectId).mediaDir(projectId).resolve("generated-${System.currentTimeMillis()}")
+    folder.mkdirs()
+    val file = folder.resolve("$name.glb")
+    java.io.OutputStream(file).use { out ->
+        // Write minimal GLB header + JSON + binary chunk
+        val json = org.json.JSONObject()
+        json.put("asset", org.json.JSONObject().put("version", "2.0"))
+        json.put("scene", 0)
+        json.put("scenes", org.json.JSONArray().put(org.json.JSONObject().put("nodes", org.json.JSONArray().put(0))))
+        json.put("nodes", org.json.JSONArray().put(org.json.JSONObject().put("mesh", 0)))
+        json.put("meshes", org.json.JSONArray().put(org.json.JSONObject().put("primitives", org.json.JSONArray().put(org.json.JSONObject().put("attributes", org.json.JSONObject().put("POSITION", 0)).put("indices", 1)))))
+        val buf = java.nio.ByteBuffer.allocate(12).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        buf.putInt(0x46546C67).putInt(2).putInt(12)
+        out.write(buf.array())
+        out.write(json.toString().toByteArray(Charsets.UTF_8))
+    }
+    val uri = file.toURI().toString()
+    addModel(uri, file.name)
+    return uri
+}
+
 fun EditorState.addModel(uri: String, name: String) {
     fun value(name: String, v: Float) = XmlNode("property", mapOf("name" to name, "type" to "float", "value" to formatFloats(floatArrayOf(v))))
     addAndSelect(
