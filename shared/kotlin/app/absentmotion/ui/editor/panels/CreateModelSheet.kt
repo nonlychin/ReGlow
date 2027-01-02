@@ -40,7 +40,7 @@ internal fun CreateModelSheet(state: EditorState, onClose: () -> Unit) {
         }
         when (shape) {
             "Cube" -> {
-                Text("Ukuran", color = Am.OnDarkDim, fontSize = 12.sp)
+                Text(stringResource(R.string.shape_param_size), color = Am.OnDarkDim, fontSize = 12.sp)
                 SliderRow(size, 0.1f..5f) { size = it }
                 Text("Subdivisi", color = Am.OnDarkDim, fontSize = 12.sp)
                 SliderRow(subdivisions.toFloat(), 0f..3f) { subdivisions = it.toInt() }
@@ -48,13 +48,13 @@ internal fun CreateModelSheet(state: EditorState, onClose: () -> Unit) {
             "Sphere" -> {
                 Text("Radius", color = Am.OnDarkDim, fontSize = 12.sp)
                 SliderRow(radius, 0.1f..2f) { radius = it }
-                Text("Segmen", color = Am.OnDarkDim, fontSize = 12.sp)
+                Text(stringResource(R.string.shape_param_segments), color = Am.OnDarkDim, fontSize = 12.sp)
                 SliderRow(segments.toFloat(), 4f..64f) { segments = it.toInt() }
             }
             "Cylinder" -> {
                 Text("Radius", color = Am.OnDarkDim, fontSize = 12.sp)
                 SliderRow(radius, 0.1f..2f) { radius = it }
-                Text("Tinggi", color = Am.OnDarkDim, fontSize = 12.sp)
+                Text(stringResource(R.string.create_model_height), color = Am.OnDarkDim, fontSize = 12.sp)
                 SliderRow(height, 0.1f..5f) { height = it }
             }
             "Plane" -> {
@@ -62,15 +62,15 @@ internal fun CreateModelSheet(state: EditorState, onClose: () -> Unit) {
                 SliderRow(subdivisions.toFloat(), 0f..4f) { subdivisions = it.toInt() }
             }
             "Torus" -> {
-                Text("Radius Utama", color = Am.OnDarkDim, fontSize = 12.sp)
+                Text(stringResource(R.string.create_model_major_radius), color = Am.OnDarkDim, fontSize = 12.sp)
                 SliderRow(radius, 0.2f..2f) { radius = it }
-                Text("Radius Kecil", color = Am.OnDarkDim, fontSize = 12.sp)
+                Text(stringResource(R.string.create_model_minor_radius), color = Am.OnDarkDim, fontSize = 12.sp)
                 SliderRow(0.15f, 0.05f..0.5f) { }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f).height(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).background(Am.Button).clickable { onClose() }, Alignment.Center) {
-                Text("Batal", color = Am.OnDark, fontSize = 13.sp)
+                Text(stringResource(R.string.cancel), color = Am.OnDark, fontSize = 13.sp)
             }
             Box(Modifier.weight(1f).height(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).background(Am.Accent).clickable {
                 scope.launch {
@@ -79,7 +79,7 @@ internal fun CreateModelSheet(state: EditorState, onClose: () -> Unit) {
                         "Sphere" -> sphereMesh(radius, segments, segments / 2)
                         "Cylinder" -> cylinderMesh(radius, height, segments)
                         "Plane" -> planeMesh(1f, 1f, subdivisions)
-                        "Torus" -> torusMesh(radius, 0.15f)
+                        "Torus" -> torusMesh(radius, minorRadius, 16, 8)
                         else -> cubeMesh(size, subdivisions)
                     }
                     val uri = state.addGeneratedModel(mesh, shape.lowercase())
@@ -87,7 +87,7 @@ internal fun CreateModelSheet(state: EditorState, onClose: () -> Unit) {
                     onClose()
                 }
             }, Alignment.Center) {
-                Text("Tambah", color = Am.OnAccent, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                Text(stringResource(R.string.community_add), color = Am.OnAccent, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
             }
         }
     }

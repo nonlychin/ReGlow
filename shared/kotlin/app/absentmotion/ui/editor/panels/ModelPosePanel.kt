@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -67,6 +69,7 @@ internal fun jointPoints(xy: FloatArray?, bones: List<ModelBone>, chosen: Int, p
         pick = pick, scene = true) { _, _ -> }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PosePanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) {
     val bones = rememberModelFacts(layer)?.bones.orEmpty()
@@ -160,37 +163,46 @@ internal fun PosePanel(state: EditorState, layer: Layer, modifier: Modifier = Mo
     }
     Spacer(Modifier.height(8.dp))
     Text(stringResource(R.string.model_attach), color = Am.Caption, fontSize = 12.sp)
+    val attach = layer.propText("model.attach")
     val parentModels = remember(state.scene) { state.scene.layers.filter { it.kind == "model" && it.id != layer.id } }
     var selectedParent by remember(layer.id) { mutableStateOf<Long?>(null) }
     var selectedBone by remember(layer.id) { mutableStateOf<Int?>(null) }
-    val attach = layer.propText("model.attach")
     LaunchedEffect(attach) {
         if (attach != null && attach.contains(":")) {
             val parts = attach.split(":")
             selectedParent = parts[0].toLongOrNull()
-            selectedBone = parts[1].toIntOrNull()
         } else {
             selectedParent = null
             selectedBone = null
         }
     }
+    val parentBones = selectedParent?.let { rememberModelFacts(state.scene.layer(it)!!)?.bones.orEmpty() } ?: emptyList()
+    LaunchedEffect(parentBones, attach) {
+        if (attach != null && attach.contains(":") && parentBones.isNotEmpty()) {
+            val boneId = attach.split(":").getOrNull(1)?.toIntOrNull()
+            if (boneId != null) {
+                val idx = parentBones.indexOfFirst { it.node == boneId }
+                if (idx >= 0) selectedBone = idx
+            }
+        }
+    }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Box(Modifier.weight(1f).height(36.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(Am.Button)) {
-            var open by remember { mutableStateOf(false) }
-            Text(if (selectedParent == null) "Parent" else parentModels.find { it.id == selectedParent }?.label ?: "Parent", Modifier.align(Alignment.Center), color = Am.OnDark, fontSize = 12.sp)
-            androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        var open1 by remember { mutableStateOf(false) }
+        Box(Modifier.weight(1f).height(36.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(Am.Button).clickable { open1 = true }) {
+            Text(if (selectedParent == null) stringResource(R.string.model_parent) else parentModels.find { it.id == selectedParent }?.label ?: stringResource(R.string.model_parent), Modifier.align(Alignment.Center), color = Am.OnDark, fontSize = 12.sp)
+            androidx.compose.material3.DropdownMenu(expanded = open1, onDismissRequest = { open1 = false }) {
                 parentModels.forEach { pl ->
-                    androidx.compose.material3.DropdownMenuItem(text = { Text(pl.label.ifEmpty { "Model" }, color = Am.OnDark, fontSize = 12.sp) }, onClick = { selectedParent = pl.id; open = false })
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(pl.label.ifEmpty { "Model" }, color = Am.OnDark, fontSize = 12.sp) }, onClick = { selectedParent = pl.id; open1 = false })
                 }
             }
         }
-        Box(Modifier.weight(1f).height(36.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(Am.Button)) {
-            var open by remember { mutableStateOf(false) }
+        var open2 by remember { mutableStateOf(false) }
+        Box(Modifier.weight(1f).height(36.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(Am.Button).clickable { open2 = true }) {
             val parentBones = selectedParent?.let { rememberModelFacts(state.scene.layer(it)!!)?.bones.orEmpty() } ?: emptyList()
-            Text(if (selectedBone == null) "Bone" else parentBones.getOrNull(selectedBone!!)?.name ?: "Bone", Modifier.align(Alignment.Center), color = Am.OnDark, fontSize = 12.sp)
-            androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            Text(if (selectedBone == null) stringResource(R.string.model_bone) else parentBones.getOrNull(selectedBone!!)?.name ?: stringResource(R.string.model_bone), Modifier.align(Alignment.Center), color = Am.OnDark, fontSize = 12.sp)
+            androidx.compose.material3.DropdownMenu(expanded = open2, onDismissRequest = { open2 = false }) {
                 parentBones.forEachIndexed { i, b ->
-                    androidx.compose.material3.DropdownMenuItem(text = { Text(b.name.ifEmpty { "Bone ${i+1}" }, color = Am.OnDark, fontSize = 12.sp) }, onClick = { selectedBone = i; open = false })
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(b.name.ifEmpty { "Bone ${i+1}" }, color = Am.OnDark, fontSize = 12.sp) }, onClick = { selectedBone = i; open2 = false })
                 }
             }
         }
@@ -203,14 +215,14 @@ internal fun PosePanel(state: EditorState, layer: Layer, modifier: Modifier = Mo
                 state.editSelected { it.withProp("model.attach", "string", "${selectedParent!!}:$boneId") }
             }
         }, Alignment.Center) {
-            Text("Attach", color = Am.OnAccent, fontSize = 12.sp)
+            Text(stringResource(R.string.model_attach_button), color = Am.OnAccent, fontSize = 12.sp)
         }
         Box(Modifier.weight(1f).height(36.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(Am.Button).clickable {
             state.editSelected { it.withProp("model.attach", "string", "") }
             selectedParent = null
             selectedBone = null
         }, Alignment.Center) {
-            Text("Detach", color = Am.OnDark, fontSize = 12.sp)
+            Text(stringResource(R.string.model_detach), color = Am.OnDark, fontSize = 12.sp)
         }
     }
 }
