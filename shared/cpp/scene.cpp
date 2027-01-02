@@ -734,7 +734,12 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
             l.effects.push_back(std::move(effect));
         }
         if (c->name != "property") continue;
-        l.props.push_back({StrAttr(*c, "name"), StrAttr(*c, "type"), ParseAnim(c.get())});
+        std::string text = StrAttr(*c, "value");
+        if (!c->attr("value")) {
+            const auto first = std::find_if(c->children.begin(), c->children.end(), [](const auto& k) { return k->name == "kf" && k->attr("v"); });
+            if (first != c->children.end()) text = (*first)->attr("v");
+        }
+        l.props.push_back({StrAttr(*c, "name"), StrAttr(*c, "type"), ParseAnim(c.get()), std::move(text)});
     }
     if (l.kind == "model" && l.value("model.dynamics", 0, 0, 0) > 0.5f) {
         const auto setting = [&](const char* name, float fallback, float low, float high) {
@@ -762,3 +767,17 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
             setting("model.dynamics.metallic", 0.f, 0.0f, 1.0f),
             setting("model.dynamics.roughness", 1.f, 0.05f, 1.0f),
         });
+    }
+    if (l.kind == "model" && l.value("model.physics", 0, 0, 0) > 0.5f) {
+        const auto setting2 = [&](const char* name, float fallback, float low, float high) {
+            const float value = l.value(name, 0, 0, fallback);
+            return std::isfinite(value) ? std::clamp(value, low, high) : fallback;
+        };
+        l.livePhysics = std::make_shared<const LivePhysics>(LivePhysics{
+            setting2("model.physics.gravity", -9.8f, -50.f, 0.f),
+            setting2("model.physics.windX", 0.f, -20.f, 20.f),
+            setting2("model.physics.windY", 0.f, -20.f, 20.f),
+            setting2("model.physics.windZ", 0.f, -20.f, 20.f),
+            true
+        });
+    }

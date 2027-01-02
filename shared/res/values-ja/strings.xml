@@ -3501,4 +3501,15 @@
     <string name="report_suggest_feature">機能を提案する</string>
     <string name="report_submission">作品を投稿</string>
     <string name="model_attach">Attach to Bone</string>
+    <string name="create_model_title">Create 3D Model</string>
+    <string name="shape_param_subdivisions">Subdivisions</string>
+    <string name="shape_param_segments">Segments</string>
+    <string name="create_model_height">Height</string>
+    <string name="create_model_major_radius">Major Radius</string>
+    <string name="create_model_minor_radius">Minor Radius</string>
+    <string name="model_attach_button">Attach</string>
+    <string name="model_detach">Detach</string>
+    <string name="model_parent">Parent</string>
+    <string name="model_bone">Bone</string>
+    <string name="model_physics">Physics</string>
 </resources>

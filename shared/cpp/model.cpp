@@ -6,8 +6,11 @@
 #include <future>
 #include <iterator>
 #include <map>
+#include <set>
 #include <thread>
 #include <type_traits>
+#include <unordered_map>
+#include "verlet.h"
 
 #include "include/core/SkCanvas.h"
 #include "include/core/SkImage.h"
@@ -501,32 +504,34 @@ uint32_t Tinted(uint32_t c, uint32_t tint) {
 
 SkM44 ParentBoneWorld(const Layer& l, double timeMs, std::set<int64_t>& visited) {
     const Property* attach = l.prop("model.attach");
-    if (!attach || attach->text.empty()) return SkM44::I();
+    if (!attach || attach->text.empty()) return SkM44();
     size_t colon = attach->text.find(':');
-    if (colon == std::string::npos) return SkM44::I();
+    if (colon == std::string::npos) return SkM44();
     int64_t parentId = std::stoll(attach->text.substr(0, colon));
     int boneId = std::stoi(attach->text.substr(colon + 1));
-    if (visited.count(parentId)) return SkM44::I(); // Circular dependency!
+    if (visited.count(parentId)) return SkM44();
     visited.insert(parentId);
-    if (!l.sight.layers) return SkM44::I();
+    if (!l.sight.layers) return SkM44();
     for (const Layer& pl : *l.sight.layers) {
         if (pl.id == parentId) {
             Placement pp;
-            if (!SeenPlacement(pl, timeMs, &pp)) return SkM44::I();
+            if (!SeenPlacement(pl, timeMs, &pp)) return SkM44();
             auto found = Models().find(pl.mediaUri);
-            if (found == Models().end() || !found->second->skin) return SkM44::I();
+            if (found == Models().end() || !found->second->skin) return SkM44();
             const Model& pm = *found->second;
             const ModelSkin& ps = *pm.skin;
             size_t boneIndex = std::find(ps.ids.begin(), ps.ids.end(), boneId) - ps.ids.begin();
-            if (boneIndex >= ps.ids.size()) return SkM44::I();
+            if (boneIndex >= ps.ids.size()) return SkM44();
             std::vector<SkM44> pworlds = BoneWorlds(found->second->skin, pl, pl.localTime(timeMs), timeMs, nullptr);
-            if (boneIndex >= pworlds.size()) return SkM44::I();
+            if (boneIndex >= pworlds.size()) return SkM44();
             SkM44 parentBody = Body(pl, pp, timeMs, visited);
             return parentBody * pworlds[boneIndex];
         }
     }
-    return SkM44::I();
+    return SkM44();
 }
+
+SkM44 ParentBoneWorld(const Layer& l, double timeMs, std::set<int64_t>& visited);
 
 SkM44 Body(const Layer& l, const Placement& p, double timeMs, std::set<int64_t>& visited) {
     const float size = l.value("size", 0, l.localTime(timeMs), 200);
@@ -534,7 +539,7 @@ SkM44 Body(const Layer& l, const Placement& p, double timeMs, std::set<int64_t>&
     SkM44 local = SkM44::Scale(sx, sy, std::sqrt(std::fabs(sx * sy))) * SkM44::Translate(-p.pivot.fX, -p.pivot.fY) * Spin(l, timeMs) *
            SkM44::Scale(size, size, size);
     SkM44 parentBone = ParentBoneWorld(l, timeMs, visited);
-    if (parentBone != SkM44::I()) {
+    if (parentBone != SkM44()) {
         return parentBone * local;
     }
     return p.space * local;
@@ -634,6 +639,37 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
     const Shape shape = Posed(m, l, t, timeMs);
     const float* vertexAt = shape.positions(m);
     const float* normalAt = shape.normals(m);
+    // Physics simulation (verlet cloth)
+    static std::unordered_map<int64_t, VerletCloth> physicsCloths;
+    std::vector<float> physicsPositions;
+    if (l.livePhysics && l.livePhysics->enabled) {
+        auto it = physicsCloths.find(l.id);
+        if (it == physicsCloths.end()) {
+            VerletCloth cloth;
+            const size_t vcount = m.positions.size() / 3;
+            cloth.particles.resize(vcount);
+            for (size_t v = 0; v < vcount; v++) {
+                cloth.particles[v].init(vertexAt[v*3], vertexAt[v*3+1], vertexAt[v*3+2]);
+                if (v < vcount / 4) cloth.particles[v].pinned = true;
+            }
+            physicsCloths[l.id] = cloth;
+            it = physicsCloths.find(l.id);
+        }
+        VerletCloth& cloth = it->second;
+        cloth.gravity = l.livePhysics->gravity;
+        cloth.windX = l.livePhysics->windX;
+        cloth.windY = l.livePhysics->windY;
+        cloth.windZ = l.livePhysics->windZ;
+        cloth.step(1.0f / 60.0f);
+        // Apply simulated positions
+        physicsPositions.resize(m.positions.size());
+        for (size_t v = 0; v < m.positions.size() / 3; v++) {
+            physicsPositions[v*3] = cloth.particles[v].x;
+            physicsPositions[v*3+1] = cloth.particles[v].y;
+            physicsPositions[v*3+2] = cloth.particles[v].z;
+        }
+    }
+    const float* drawVertexAt = physicsPositions.empty() ? vertexAt : physicsPositions.data();
     std::vector<uint32_t> tints;
     if (!l.tints.empty() && !m.parts.empty()) {
         int most = -1;
@@ -644,13 +680,13 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
     }
     const int count = (int)(m.positions.size() / 3);
     std::vector<SkV4> clip(count);
-    for (int v = 0; v < count; v++) clip[v] = full.map(vertexAt[v * 3], vertexAt[v * 3 + 1], vertexAt[v * 3 + 2], 1);
+    for (int v = 0; v < count; v++) clip[v] = full.map(drawVertexAt[v * 3], drawVertexAt[v * 3 + 1], drawVertexAt[v * 3 + 2], 1);
     auto screen = [&](int v) { return SkPoint{clip[v].x / clip[v].w, clip[v].y / clip[v].w}; };
     auto makeClipVertex = [&](int v) {
         ClipVertex cv;
         cv.clip = clip[v];
         cv.normal = {normalAt[v * 3], normalAt[v * 3 + 1], normalAt[v * 3 + 2]};
-        cv.world = {vertexAt[v * 3], vertexAt[v * 3 + 1], vertexAt[v * 3 + 2]};
+        cv.world = {drawVertexAt[v * 3], drawVertexAt[v * 3 + 1], drawVertexAt[v * 3 + 2]};
         cv.uv = {m.uvs[v * 2], m.uvs[v * 2 + 1]};
         cv.color = m.colors[v];
         return cv;
@@ -769,7 +805,7 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
                     positions[out] = screen(v);
                     if (uvs) uvs[out] = {m.uvs[v * 2] * image->width(), m.uvs[v * 2 + 1] * image->height()};
                     colors[out] = shade({normalAt[v * 3], normalAt[v * 3 + 1], normalAt[v * 3 + 2]},
-                                        {vertexAt[v * 3], vertexAt[v * 3 + 1], vertexAt[v * 3 + 2]}, m.colors[v], tint, f->back);
+                                        {drawVertexAt[v * 3], drawVertexAt[v * 3 + 1], drawVertexAt[v * 3 + 2]}, m.colors[v], tint, f->back);
                 }
             }
         }

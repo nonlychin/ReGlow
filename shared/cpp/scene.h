@@ -170,6 +170,12 @@ struct LiveBoneDynamics {
     int boneGroup = 0;
 };
 
+struct LivePhysics {
+    float gravity = -9.8f;
+    float windX = 0, windY = 0, windZ = 0;
+    bool enabled = false;
+};
+
 struct SpriteFrame {
     std::string uri;
     MediaCrop crop;
@@ -215,6 +221,7 @@ struct Layer {
     Anim location, pivot, scale, rotation, skew, opacity, fillColor, tilt;
     std::vector<Property> props;
     std::shared_ptr<const LiveBoneDynamics> liveBones;
+    std::shared_ptr<const LivePhysics> livePhysics;
     std::shared_ptr<const SpriteController> sprite;
     std::vector<LayerEffect> effects;
     Stroke stroke;
