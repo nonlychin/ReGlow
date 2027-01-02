@@ -499,11 +499,45 @@ uint32_t Tinted(uint32_t c, uint32_t tint) {
     return mix(24) | mix(16) | mix(8) | mix(0);
 }
 
-SkM44 Body(const Layer& l, const Placement& p, double timeMs) {
+SkM44 ParentBoneWorld(const Layer& l, double timeMs, std::set<int64_t>& visited) {
+    const Property* attach = l.prop("model.attach");
+    if (!attach || attach->text.empty()) return SkM44::I();
+    size_t colon = attach->text.find(':');
+    if (colon == std::string::npos) return SkM44::I();
+    int64_t parentId = std::stoll(attach->text.substr(0, colon));
+    int boneId = std::stoi(attach->text.substr(colon + 1));
+    if (visited.count(parentId)) return SkM44::I(); // Circular dependency!
+    visited.insert(parentId);
+    if (!l.sight.layers) return SkM44::I();
+    for (const Layer& pl : *l.sight.layers) {
+        if (pl.id == parentId) {
+            Placement pp;
+            if (!SeenPlacement(pl, timeMs, &pp)) return SkM44::I();
+            auto found = Models().find(pl.mediaUri);
+            if (found == Models().end() || !found->second->skin) return SkM44::I();
+            const Model& pm = *found->second;
+            const ModelSkin& ps = *pm.skin;
+            size_t boneIndex = std::find(ps.ids.begin(), ps.ids.end(), boneId) - ps.ids.begin();
+            if (boneIndex >= ps.ids.size()) return SkM44::I();
+            std::vector<SkM44> pworlds = BoneWorlds(found->second->skin, pl, pl.localTime(timeMs), timeMs, nullptr);
+            if (boneIndex >= pworlds.size()) return SkM44::I();
+            SkM44 parentBody = Body(pl, pp, timeMs, visited);
+            return parentBody * pworlds[boneIndex];
+        }
+    }
+    return SkM44::I();
+}
+
+SkM44 Body(const Layer& l, const Placement& p, double timeMs, std::set<int64_t>& visited) {
     const float size = l.value("size", 0, l.localTime(timeMs), 200);
     const float sx = p.scale.fX, sy = p.scale.fY;
-    return p.space * SkM44::Scale(sx, sy, std::sqrt(std::fabs(sx * sy))) * SkM44::Translate(-p.pivot.fX, -p.pivot.fY) * Spin(l, timeMs) *
+    SkM44 local = SkM44::Scale(sx, sy, std::sqrt(std::fabs(sx * sy))) * SkM44::Translate(-p.pivot.fX, -p.pivot.fY) * Spin(l, timeMs) *
            SkM44::Scale(size, size, size);
+    SkM44 parentBone = ParentBoneWorld(l, timeMs, visited);
+    if (parentBone != SkM44::I()) {
+        return parentBone * local;
+    }
+    return p.space * local;
 }
 
 }
@@ -518,7 +552,7 @@ SkRect ModelBounds(const Layer& l, double timeMs) {
     Placement p;
     if (found == Models().end() || !l.projected || !SeenPlacement(l, timeMs, &p)) return SkRect::MakeEmpty();
     const Model& m = *found->second;
-    const SkM44 body = Body(l, p, timeMs);
+    std::set<int64_t> visited; visited.insert(l.id); const SkM44 body = Body(l, p, timeMs, visited);
     const Shape shape = Posed(m, l, l.localTime(timeMs), timeMs);
     const float* positions = shape.positions(m);
     const size_t count = m.positions.size() / 3;
@@ -558,7 +592,7 @@ std::vector<float> ModelJoints(const std::vector<Layer>& layers, const Layer& la
     Placement p;
     if (!l.projected || !SeenPlacement(l, timeMs, &p)) return {};
     const ModelSkin& s = *found->second->skin;
-    const SkM44 body = Body(l, p, timeMs) * s.normalise;
+    std::set<int64_t> visited; visited.insert(l.id); const SkM44 body = Body(l, p, timeMs, visited) * s.normalise;
     const std::vector<SkM44> worlds = BoneWorlds(found->second->skin, l, l.localTime(timeMs), timeMs, nullptr);
     std::vector<float> xy;
     xy.reserve(worlds.size() * 2);
@@ -580,7 +614,7 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
     const float size = l.value("size", 0, t, 200);
     const SkM44 spin = Spin(l, timeMs);
     const float sx = p.scale.fX, sy = p.scale.fY;
-    const SkM44 full = canvas->getLocalToDevice() * Body(l, p, timeMs);
+    std::set<int64_t> visited; visited.insert(l.id); const SkM44 full = canvas->getLocalToDevice() * Body(l, p, timeMs, visited);
     const float sz = std::sqrt(std::fabs(sx * sy));
     const SkM44 unscale = SkM44::Scale(sx != 0 ? 1 / sx : 0, sy != 0 ? 1 / sy : 0, sz != 0 ? 1 / sz : 0);
     const SkM44 turn = p.turn * unscale * spin;

@@ -158,4 +158,59 @@ internal fun PosePanel(state: EditorState, layer: Layer, modifier: Modifier = Mo
         val label = bone.name.ifEmpty { stringResource(R.string.model_bone_number, "${chosen + 1}") }
         BoneDynamicsSheet(state, layer, keyRef, bone.node, label) { dynamics = false }
     }
+    Spacer(Modifier.height(8.dp))
+    Text(stringResource(R.string.model_attach), color = Am.Caption, fontSize = 12.sp)
+    val parentModels = remember(state.scene) { state.scene.layers.filter { it.kind == "model" && it.id != layer.id } }
+    var selectedParent by remember(layer.id) { mutableStateOf<Long?>(null) }
+    var selectedBone by remember(layer.id) { mutableStateOf<Int?>(null) }
+    val attach = layer.propText("model.attach")
+    LaunchedEffect(attach) {
+        if (attach != null && attach.contains(":")) {
+            val parts = attach.split(":")
+            selectedParent = parts[0].toLongOrNull()
+            selectedBone = parts[1].toIntOrNull()
+        } else {
+            selectedParent = null
+            selectedBone = null
+        }
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.weight(1f).height(36.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(Am.Button)) {
+            var open by remember { mutableStateOf(false) }
+            Text(if (selectedParent == null) "Parent" else parentModels.find { it.id == selectedParent }?.label ?: "Parent", Modifier.align(Alignment.Center), color = Am.OnDark, fontSize = 12.sp)
+            androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                parentModels.forEach { pl ->
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(pl.label.ifEmpty { "Model" }, color = Am.OnDark, fontSize = 12.sp) }, onClick = { selectedParent = pl.id; open = false })
+                }
+            }
+        }
+        Box(Modifier.weight(1f).height(36.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(Am.Button)) {
+            var open by remember { mutableStateOf(false) }
+            val parentBones = selectedParent?.let { rememberModelFacts(state.scene.layer(it)!!)?.bones.orEmpty() } ?: emptyList()
+            Text(if (selectedBone == null) "Bone" else parentBones.getOrNull(selectedBone!!)?.name ?: "Bone", Modifier.align(Alignment.Center), color = Am.OnDark, fontSize = 12.sp)
+            androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                parentBones.forEachIndexed { i, b ->
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(b.name.ifEmpty { "Bone ${i+1}" }, color = Am.OnDark, fontSize = 12.sp) }, onClick = { selectedBone = i; open = false })
+                }
+            }
+        }
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.weight(1f).height(36.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(Am.Accent).clickable {
+            if (selectedParent != null && selectedBone != null) {
+                val parentBones = rememberModelFacts(state.scene.layer(selectedParent!!)!!)?.bones.orEmpty()
+                val boneId = parentBones.getOrNull(selectedBone!!)?.node ?: 0
+                state.editSelected { it.withProp("model.attach", "string", "${selectedParent!!}:$boneId") }
+            }
+        }, Alignment.Center) {
+            Text("Attach", color = Am.OnAccent, fontSize = 12.sp)
+        }
+        Box(Modifier.weight(1f).height(36.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(Am.Button).clickable {
+            state.editSelected { it.withProp("model.attach", "string", "") }
+            selectedParent = null
+            selectedBone = null
+        }, Alignment.Center) {
+            Text("Detach", color = Am.OnDark, fontSize = 12.sp)
+        }
+    }
 }
