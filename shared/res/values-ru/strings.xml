@@ -3632,4 +3632,5 @@
     <string name="update_available_body">Новая версия ReGlow готова. Откройте ReGlow, чтобы скачать её.</string>
     <string name="report_suggest_feature">Предложить функцию</string>
     <string name="report_submission">Отправьте свою работу</string>
+    <string name="model_attach">Attach to Bone</string>
 </resources>

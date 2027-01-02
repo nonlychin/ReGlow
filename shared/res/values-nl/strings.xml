@@ -3544,4 +3544,5 @@
     <string name="update_available_body">Er is een nieuwe versie van ReGlow klaar. Open ReGlow om deze te downloaden.</string>
     <string name="report_suggest_feature">Een functie voorstellen</string>
     <string name="report_submission">Stuur je werk in</string>
+    <string name="model_attach">Attach to Bone</string>
 </resources>

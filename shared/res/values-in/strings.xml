@@ -3500,4 +3500,5 @@
     <string name="bone_group_finger">Fingers</string>
     <string name="bone_group_facial">Facial</string>
     <string name="bone_group_material">Material</string>
+    <string name="model_attach">Attach to Bone</string>
 </resources>

@@ -3588,4 +3588,5 @@
     <string name="update_available_body">Uma nova versão do ReGlow está pronta. Abra o ReGlow para baixá-la.</string>
     <string name="report_suggest_feature">Sugerir um recurso</string>
     <string name="report_submission">Envie seu trabalho</string>
+    <string name="model_attach">Attach to Bone</string>
 </resources>

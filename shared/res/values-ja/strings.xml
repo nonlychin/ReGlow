@@ -3500,4 +3500,5 @@
     <string name="update_available_body">ReGlowの新しいバージョンが利用可能です。ReGlowを開いてダウンロードしてください。</string>
     <string name="report_suggest_feature">機能を提案する</string>
     <string name="report_submission">作品を投稿</string>
+    <string name="model_attach">Attach to Bone</string>
 </resources>
